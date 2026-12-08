@@ -19,11 +19,11 @@
   --line-strong: #4a3e2e;
   --parchment: #f3e7c4;
   --muted: #a99c83;
-  --accent: var(--gold, #ffd700);
+  --accent: var(--gold, #ffc93c);
   --accent-ink: #1a1408;
   --select: #5aa9ff;
   color: var(--text, #e8e8f2);
-  font-family: "Nunito", "Segoe UI", sans-serif;
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .bingo-shell {
@@ -57,7 +57,7 @@
   gap: 0.45rem;
   min-height: 44px;
   padding: 0 0.95rem;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--line-strong);
   background: var(--bg-tile);
   color: var(--text, #e8e8f2);
@@ -198,7 +198,8 @@
 }
 
 .bingo-input--title {
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
   font-size: 1rem;
   color: var(--parchment);
   min-width: min(380px, 100%);
@@ -227,9 +228,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.9rem 1rem;
-  border-radius: 14px;
+  border-radius: 6px;
   border: 1px solid var(--accent);
-  background: rgba(255, 215, 0, 0.08);
+  background: rgba(255, 201, 60, 0.08);
 }
 
 .bingo-head {
@@ -250,7 +251,8 @@
 
 .bingo-title {
   margin: 0;
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
   font-size: clamp(16px, 2.4vw, 24px);
   line-height: 1.5;
   color: var(--parchment);
@@ -302,8 +304,8 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.75rem;
-  border-radius: 14px;
-  border: 1px solid var(--border, rgba(135, 206, 235, 0.1));
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(69, 240, 207, 0.1));
   background: var(--bg-card, #18181f);
 }
 
@@ -331,7 +333,7 @@
   padding: 10px;
   background: var(--bg-stone);
   border: 2px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: 6px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px #000;
 }
 
@@ -357,7 +359,7 @@
 
 .bingo-tile.is-line {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 215, 0, 0.35);
+  box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 201, 60, 0.35);
 }
 
 .bingo-tile.is-selected {
@@ -467,8 +469,9 @@
 }
 
 .bingo-tile__count {
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 15px;
   color: var(--text, #e8e8f2);
   text-shadow: 1px 1px 0 #000;
 }
@@ -532,15 +535,16 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem;
-  border-radius: 14px;
-  border: 1px solid var(--border, rgba(135, 206, 235, 0.1));
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(69, 240, 207, 0.1));
   background: var(--bg-card, #18181f);
 }
 
 .bingo-panel h3 {
   margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: 12px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 17px;
   line-height: 1.6;
   color: var(--accent);
 }
@@ -550,7 +554,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   background: #0f0e12;
 }
@@ -611,7 +615,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   background: #0f0e12;
 }
@@ -647,7 +651,7 @@
   z-index: 1100;
   max-width: calc(100% - 2rem);
   padding: 0.7rem 1rem;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--accent);
   background: #14130f;
   color: #ffe2a6;

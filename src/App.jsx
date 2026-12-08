@@ -4,6 +4,7 @@ import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import ClickingGameWidget from "./components/ClickingGameWidget";
+import ClickMarkers from "./components/ClickMarkers";
 import { isSoundcloudPage } from "./utils/soundcloudPlayer";
 
 const Events = lazy(() => import("./pages/Events"));
@@ -47,12 +48,19 @@ function AppFrame() {
   const playerDocked = isSoundcloudPage(location.pathname);
 
   return (
-    <div className={playerDocked ? "app-shell app-shell--player-docked" : "app-shell"}>
+    <div id="top" className={playerDocked ? "app-shell app-shell--player-docked" : "app-shell"}>
+      {/* Skip link: first Tab stop on every page, jumps past the nav. */}
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <ScrollToTop />
       <NavBar />
       <ClickingGameWidget />
-      <main>
-          <Suspense fallback={<PageFallback />}>
+      {/* Site-wide click feedback (yellow/red crosses). See ClickMarkers.jsx. */}
+      <ClickMarkers />
+      {/* tabIndex={-1} lets the skip link move keyboard focus into <main>. */}
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/events" element={<Events />} />
@@ -64,8 +72,8 @@ function AppFrame() {
             <Route path="/poh-planner" element={<PohPlanner />} />
             <Route path="/bingo" element={<Bingo />} />
           </Routes>
-          </Suspense>
-        </main>
+        </Suspense>
+      </main>
       <Footer />
     </div>
   );

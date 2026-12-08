@@ -1,21 +1,23 @@
 import { TONE_COLORS } from "../utils/colors";
 
-const TONE_STYLES = {
-  sky:    { color: "#87ceeb", bg: "rgba(135,206,235,0.1)" },
-  gold:   { color: "#ffd700", bg: "rgba(255,215,0,0.1)" },
-  purple: { color: "#7c8aff", bg: "rgba(124,138,255,0.1)" },
-  teal:   { color: "#56c8e8", bg: "rgba(86,200,232,0.1)" },
-};
+/* --------------------------------------------------------------------------
+   SectionBadge — a small "map marker" label above a page title.
+
+   It used to be an ALL-CAPS pill. Now it's sentence case with a tiny pixel
+   cursor in front (drawn by .section-badge::before in base.css), tinted by
+   tone. Only the colour is passed inline, as a CSS variable, so the look
+   itself lives in CSS where it belongs.
+
+   Analogy: the little location name that pops up when you enter a new area.
+   Example: <SectionBadge tone="gold">Clan event</SectionBadge>
+   -------------------------------------------------------------------------- */
 
 export { TONE_COLORS };
 
 export default function SectionBadge({ children, tone = "sky" }) {
-  const style = TONE_STYLES[tone] ?? TONE_STYLES.sky;
+  const color = TONE_COLORS[tone] ?? TONE_COLORS.sky;
   return (
-    <span
-      className="section-badge"
-      style={{ color: style.color, background: style.bg }}
-    >
+    <span className="section-badge" style={{ "--badge-color": color }}>
       {children}
     </span>
   );

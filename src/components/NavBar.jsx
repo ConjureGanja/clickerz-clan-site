@@ -1,107 +1,171 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
+/* --------------------------------------------------------------------------
+   NavBar — the fixed top bar on every page.
+
+   What changed in the redesign:
+   1. "Join us" moved out of the link list into its own gold-edged button, so
+      the single most important action is always one click away.
+   2. The active page gets a pixel "you are here" bar under it, and hovering a
+      link draws the bar in 4 chunky steps (see .nav-link::after in chrome.css).
+   3. The mobile menu is now a full-height panel with proper keyboard support:
+      Escape closes it, focus moves into it when it opens and back to the
+      toggle when it closes, and the page behind can't scroll.
+
+   Analogy: think of the nav like the OSRS minimap orbs — always in the same
+   corner, always showing where you are, and the important one (Join) glows.
+   -------------------------------------------------------------------------- */
+
 const NAV_LINKS = [
-  { id: "/", label: "Home", exact: true },
-  { id: "/events", label: "Events" },
-  { id: "/bingo", label: "Bingo" },
-  { id: "/leaderboards", label: "Leaderboards" },
-  { id: "/clicking-game", label: "Our Soundcloud" },
-  { id: "/guides", label: "Guides" },
-  { id: "/poh-planner", label: "POH Planner" },
-  { id: "/stats", label: "Clan Stats" },
-  { id: "/#join", label: "Join Us" },
+  { to: "/", label: "Home", exact: true },
+  { to: "/events", label: "Events" },
+  { to: "/bingo", label: "Bingo" },
+  { to: "/leaderboards", label: "Leaderboards" },
+  { to: "/clicking-game", label: "Our Soundcloud" },
+  { to: "/guides", label: "Guides" },
+  { to: "/poh-planner", label: "POH Planner" },
+  { to: "/stats", label: "Clan Stats" },
 ];
 
+const JOIN_HREF = "/#join";
+
 export default function NavBar() {
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 50);
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 24);
   const location = useLocation();
+
+  /* The menu remembers which URL it was opened on. If the route changes
+     (user tapped a link), the keys no longer match and the menu is closed —
+     no extra effect needed to "reset" it.
+     Example: open menu on "/", tap "Events" → key is now "/events" → closed. */
   const locationKey = `${location.pathname}${location.hash}`;
   const [openKey, setOpenKey] = useState(null);
   const mobileOpen = openKey === locationKey;
 
+  const toggleRef = useRef(null);
+  const menuRef = useRef(null);
+
+  // Solid background once the user scrolls, transparent over the home hero.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Handle hash links on the home page
-  const handleAnchorClick = (e, id) => {
-    if (id.startsWith("/#")) {
-      if (location.pathname === "/") {
-        e.preventDefault();
-        const element = document.getElementById(id.substring(2));
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
-        }
+  /* Mobile menu accessibility:
+     - focus the first link when the panel opens (so keyboard/screen-reader
+       users land inside it),
+     - Escape closes it and returns focus to the hamburger button,
+     - body scroll is locked while it's open.
+     Analogy: like opening the bank interface — you can't walk around behind
+     it, and Esc puts you right back where you were. */
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+
+    const firstLink = menuRef.current?.querySelector("a");
+    firstLink?.focus();
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setOpenKey(null);
+        toggleRef.current?.focus();
       }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  // "/#join" on the home page: scroll in place instead of re-routing.
+  const handleAnchorClick = (event, to) => {
+    if (to.startsWith("/#") && location.pathname === "/") {
+      event.preventDefault();
+      document.getElementById(to.substring(2))?.scrollIntoView({ behavior: "smooth" });
     }
     setOpenKey(null);
   };
 
+  const linkClass = ({ isActive }) => (isActive ? "nav-link nav-link--active" : "nav-link");
+
   return (
-    <nav
-      className={`site-nav ${scrolled ? "site-nav--scrolled" : ""}`}
-      aria-label="Primary"
+    <header
+      className={[
+        "site-nav",
+        scrolled || mobileOpen ? "site-nav--scrolled" : "",
+        mobileOpen ? "site-nav--menu-open" : "",
+      ].join(" ").trim()}
     >
-      <div className="container nav-inner">
-        <NavLink to="/" className="logo">
-          <img src="/logo.png" alt="Clickerz Clan Logo" className="nav-logo-img" />
-          <span className="nav-logo-text">CLICKERZ<span>.CC</span></span>
+      <div className="nav-inner">
+        <NavLink to="/" className="logo" aria-label="Clickerz.cc home">
+          {/* 112px WebP (9 KB) instead of the 5.8 MB original PNG. */}
+          <img src="/logo-112.webp" alt="" width="40" height="48" className="nav-logo-img" />
+          <span className="nav-logo-text">
+            Clickerz<span>.cc</span>
+          </span>
         </NavLink>
 
-        <div className="nav-links desktop-only">
+        <nav className="nav-links desktop-only" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            link.id.startsWith("/#") ? (
-              <NavLink
-                key={link.id}
-                to={link.id}
-                className="nav-link"
-                onClick={(e) => handleAnchorClick(e, link.id)}
-              >
-                {link.label}
-              </NavLink>
-            ) : (
-              <NavLink
-                key={link.id}
-                to={link.id}
-                className={({ isActive }) => isActive ? "nav-link nav-link--active" : "nav-link"}
-                end={link.exact}
-              >
-                {link.label}
-              </NavLink>
-            )
+            <NavLink key={link.to} to={link.to} className={linkClass} end={link.exact}>
+              {link.label}
+            </NavLink>
           ))}
-        </div>
+        </nav>
+
+        <NavLink
+          to={JOIN_HREF}
+          className="button button--primary nav-cta desktop-only"
+          onClick={(event) => handleAnchorClick(event, JOIN_HREF)}
+        >
+          Join us
+        </NavLink>
 
         <button
+          ref={toggleRef}
           className="mobile-menu-button mobile-only"
           type="button"
           onClick={() => setOpenKey((current) => (current === locationKey ? null : locationKey))}
           aria-expanded={mobileOpen}
-          aria-label="Toggle menu"
+          aria-controls="mobile-menu"
         >
-          <span className={mobileOpen ? "bar bar--top-open" : "bar"} />
-          <span className={mobileOpen ? "bar bar--middle-open" : "bar"} />
-          <span className={mobileOpen ? "bar bar--bottom-open" : "bar"} />
+          <span className="visually-hidden">{mobileOpen ? "Close menu" : "Open menu"}</span>
+          <span className={mobileOpen ? "bar bar--top-open" : "bar"} aria-hidden="true" />
+          <span className={mobileOpen ? "bar bar--middle-open" : "bar"} aria-hidden="true" />
+          <span className={mobileOpen ? "bar bar--bottom-open" : "bar"} aria-hidden="true" />
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="mobile-menu mobile-only">
-          {NAV_LINKS.map((link) => (
+        <nav id="mobile-menu" ref={menuRef} className="mobile-menu mobile-only" aria-label="Mobile">
+          {NAV_LINKS.map((link, index) => (
             <NavLink
-              key={link.id}
-              to={link.id}
-              className="mobile-menu-link"
-              onClick={(e) => handleAnchorClick(e, link.id)}
+              key={link.to}
+              to={link.to}
+              end={link.exact}
+              className={({ isActive }) => (isActive ? "mobile-menu-link mobile-menu-link--active" : "mobile-menu-link")}
+              /* --i staggers each link's entrance by 35ms (see chrome.css). */
+              style={{ "--i": index }}
+              onClick={(event) => handleAnchorClick(event, link.to)}
             >
               {link.label}
             </NavLink>
           ))}
-        </div>
+          <NavLink
+            to={JOIN_HREF}
+            className="button button--join mobile-menu-join"
+            style={{ "--i": NAV_LINKS.length }}
+            onClick={(event) => handleAnchorClick(event, JOIN_HREF)}
+          >
+            Join the clan
+          </NavLink>
+        </nav>
       )}
-    </nav>
+    </header>
   );
 }

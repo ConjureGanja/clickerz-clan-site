@@ -1,0 +1,131 @@
+/* ==========================================================================
+   DESIGN TOKENS — the single source of truth for colour, type and spacing.
+   --------------------------------------------------------------------------
+   What this file does:
+   Every colour, font, size and timing the site uses is declared once here as
+   a CSS custom property. Components never hard-code "#45f0cf"; they ask for
+   var(--teal). Change a token here and the whole site follows.
+
+   Analogy: this is the clan bank. Every page withdraws its colours and fonts
+   from the same bank tab instead of keeping its own stash in the inventory,
+   so when we "upgrade the gear" (rebrand), we only swap it in one place.
+   ========================================================================== */
+
+/* Self-hosted variable fonts (installed from npm via Fontsource).
+   Why self-host instead of Google Fonts?
+   - Faster: no extra DNS lookup + connection to fonts.googleapis.com.
+   - Private: visitors' browsers don't ping a third party just to read our page.
+   - CSP-friendly: fonts load from 'self', which our _headers policy already allows.
+   Example: the old site waited on Google before the pixel headline could paint;
+   now the font ships in the same bundle as the CSS. */
+@import "@fontsource-variable/pixelify-sans";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource/jersey-15";
+
+:root {
+  /* ── Colour: the "Wilderness at night" palette ─────────────────────────
+     Pulled straight from our logo: the glowing teal C, the gold
+     "CLAN EST. 2026" lettering and the moss-green edge, set on a deep
+     spruce base instead of flat black so the glow has somewhere to live.
+     Every text colour below passes WCAG AA (4.5:1) on both --ink and --ink-2. */
+  --ink: #0c1d22;        /* page background — deep spruce, like a night sky over the trees */
+  --ink-2: #132c33;      /* raised surfaces — panels, rows, the side widget */
+  --ink-3: #1b3a42;      /* hover / pressed surfaces, one step lighter */
+  --line: #2a4d55;       /* borders and dividers */
+  --line-strong: #3d6a72;
+
+  --bone: #ede6d6;       /* main text — warm off-white, easier on the eyes than pure #fff */
+  --fog: #9db5b3;        /* secondary text */
+  --mute: #86a3a1;       /* tertiary text / captions (still AA on --ink-2) */
+
+  --teal: #45f0cf;       /* clan glow — primary actions, focus rings, "you are here" */
+  --teal-deep: #1fae95;  /* pressed state / shadow under teal buttons */
+  --gold: #ffc93c;       /* prizes, ranks, numbers that matter */
+  --gold-deep: #c4901a;
+  --red: #ff5a4e;        /* the red click marker — "you clicked something interactive" */
+  --moss: #8bd450;       /* live / online status */
+  --discord: #5865f2;
+
+  /* ── Legacy aliases ────────────────────────────────────────────────────
+     Older page styles (Leaderboards, Stats, Guides, Bingo…) still ask for
+     --sky, --bg-card, --text-soft, etc. Rather than rewrite every page in
+     one go, we point those old names at the new palette.
+     Analogy: like an item that got renamed in a game update — the old
+     name still works in your bank search, it just shows the new item. */
+  --bg: var(--ink);
+  --bg-soft: var(--ink-2);
+  --bg-card: var(--ink-2);
+  --bg-card-2: var(--ink-3);
+  --text: var(--bone);
+  --text-soft: var(--fog);
+  --text-muted: var(--mute);
+  --sky: var(--teal);
+  --sky-2: #8ff7e3;
+  --sky-dim: var(--teal-deep);
+  --gold-2: #ffdc7a;
+  --purple: #9aa4ff;
+  --blue: var(--teal);
+  --blue-2: #8ff7e3;
+  --white: #ffffff;
+  --dark: #08151a;
+  --dark-2: var(--ink);
+  --border: rgba(69, 240, 207, 0.14);
+  --border-gold: rgba(255, 201, 60, 0.2);
+
+  /* ── Type ──────────────────────────────────────────────────────────────
+     Two families, clearly different jobs:
+     - Pixelify Sans: the "game" voice. Headlines, numbers, ranks.
+     - Atkinson Hyperlegible Next: the "reading" voice. Designed by the
+       Braille Institute for maximum legibility — fitting for a clan whose
+       first rule is "everyone's welcome".
+     - Jersey 15: numbers only (prizes, ranks, scores, stats). Pixelify draws
+       its 5 like an S, and "S,000,000 GP" is not a prize anyone trusts.
+       Jersey's condensed digits read like a stadium scoreboard instead.
+       Example: <dd class="…">5,000,000 GP</dd> uses var(--font-num). */
+  --font-display: "Pixelify Sans Variable", "Pixelify Sans", ui-monospace, monospace;
+  --font-num: "Jersey 15", var(--font-display);
+  --font-body: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  /* Modular type scale (ratio 1.25, "major third").
+     Each step is 1.25× the one before, so sizes feel related instead of random.
+     Example: --step-0 (body) = 1rem, --step-2 ≈ 1.56rem, --step-5 ≈ 3.05rem.
+     clamp() lets the big steps grow with the viewport without media queries. */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: clamp(1.6rem, 1.2rem + 1.4vw, 1.95rem);
+  --step-4: clamp(1.9rem, 1.3rem + 2.2vw, 2.45rem);
+  --step-5: clamp(2.2rem, 1.2rem + 3.6vw, 3.6rem);
+  --step-hero: clamp(3rem, 1rem + 7.5vw, 7.25rem);
+
+  /* ── Space & shape ───────────────────────────────────────────────────── */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --section-pad: clamp(4.5rem, 3rem + 6vw, 8rem);
+  --nav-h: 72px;
+
+  /* Notched corners: our signature shape instead of rounded "SaaS cards".
+     Each panel's corners are clipped like an 8-bit UI window. Bigger things
+     get bigger notches so hierarchy is visible in the silhouette alone.
+     Example: a button has a 6px notch, a whole event panel has 14px. */
+  --notch-sm: 6px;
+  --notch-md: 10px;
+  --notch-lg: 14px;
+
+  /* Legacy radii, softened so old rounded components sit closer to the new look. */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.5);
+
+  /* ── Motion ──────────────────────────────────────────────────────────────
+     --ease-snap feels like a button that clicks into place: fast start,
+     tiny overshoot, settle. --ease-out is for things that simply arrive. */
+  --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 260ms;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,98 @@
+/* ==========================================================================
+   FX — site-wide reactions to the visitor, and the reduced-motion switch.
+   ========================================================================== */
+
+/* ── Click markers (see components/ClickMarkers.jsx) ───────────────────────
+   A fixed, click-through layer that sits above everything. Each marker is a
+   cross made of two bars (::before and ::after), positioned at the pointer.
+
+   The animation uses steps(6) instead of a smooth curve: the cross shrinks
+   and spins in 6 visible frames, which reads as "game sprite" rather than
+   "web transition".
+   Analogy: a flipbook with 6 pages versus a video. */
+.click-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.click-marker {
+  --marker: var(--gold);
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  animation: click-cross 420ms steps(6, end) forwards;
+}
+
+.click-marker--red {
+  --marker: var(--red);
+}
+
+.click-marker::before,
+.click-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 5px;
+  margin: -2.5px 0 0 -12px;
+  background: var(--marker);
+  /* Dark outline so the cross shows up on light images and on teal buttons. */
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.click-marker::before {
+  transform: rotate(45deg);
+}
+
+.click-marker::after {
+  transform: rotate(-45deg);
+}
+
+@keyframes click-cross {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.15);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(90deg) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────────
+   One switch, site-wide. If the visitor's OS asks for less motion:
+   - smooth scrolling turns off,
+   - every animation/transition finishes instantly (still ends in the right
+     final state, so nothing is left invisible half-way through a fade).
+   Analogy: the "skip animation" setting — you still get the loot, you just
+   don't watch the chest open. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* .clicking-floater is excluded: on the Soundcloud page those floating
+     emojis ARE the game (you click them for points). index.css already
+     gives them a calm fade-in-place version for reduced motion. */
+  *:not(.clicking-floater),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .click-layer {
+    display: none;
+  }
+}
