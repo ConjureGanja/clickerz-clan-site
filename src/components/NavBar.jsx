@@ -76,9 +76,20 @@ export default function NavBar() {
     };
     document.addEventListener("keydown", onKeyDown);
 
+    /* If the window widens past the mobile breakpoint (1180px, see chrome.css)
+       while the menu is open, CSS hides the panel, but the scroll lock would
+       stay on. Closing the menu releases it.
+       Example: rotating a tablet to landscape with the menu open. */
+    const desktopQuery = window.matchMedia("(min-width: 1181px)");
+    const onBreakpoint = (event) => {
+      if (event.matches) setOpenKey(null);
+    };
+    desktopQuery.addEventListener("change", onBreakpoint);
+
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
+      desktopQuery.removeEventListener("change", onBreakpoint);
     };
   }, [mobileOpen]);
 
