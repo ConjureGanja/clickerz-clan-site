@@ -29,17 +29,33 @@ export default function SpineSection({ id, spine, title, intro, tone = "teal", c
 
   /* IntersectionObserver tells us when the section's middle band crosses the
      viewport — cheaper than listening to every scroll event.
-     rootMargin "-40% 0 -40% 0" = only the middle 20% of the screen counts,
+     Trimming 40% off the top and bottom = only the middle 20% of the screen counts,
      so exactly one section is "current" at a time while scrolling. */
   useEffect(() => {
     const node = sectionRef.current;
     if (!node || !("IntersectionObserver" in window)) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => setCurrent(entry.isIntersecting),
-      { rootMargin: "-40% 0px -40% 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+
+    let observer = null;
+    /* The margins are worked out in pixels from the window height. Percentages
+       in rootMargin aren't reliable for top/bottom (the spec resolves them
+       against the root's *width*), so on a wide, short screen "-40%" could
+       swallow the whole viewport. A resize rebuilds the observer.
+       Example: 900px tall → -360px top and bottom → a 180px band in the middle. */
+    const build = () => {
+      observer?.disconnect();
+      const band = Math.round(window.innerHeight * 0.4);
+      observer = new IntersectionObserver(([entry]) => setCurrent(entry.isIntersecting), {
+        rootMargin: `-${band}px 0px -${band}px 0px`,
+      });
+      observer.observe(node);
+    };
+
+    build();
+    window.addEventListener("resize", build, { passive: true });
+    return () => {
+      window.removeEventListener("resize", build);
+      observer?.disconnect();
+    };
   }, []);
 
   const headingId = `${id}-title`;

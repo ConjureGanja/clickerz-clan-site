@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import ClickingGameWidget from "./components/ClickingGameWidget";
 import ClickMarkers from "./components/ClickMarkers";
 import { isSoundcloudPage } from "./utils/soundcloudPlayer";
+import { scrollBehavior } from "./utils/scroll";
 
 const Events = lazy(() => import("./pages/Events"));
 const Guides = lazy(() => import("./pages/Guides"));
@@ -25,7 +26,7 @@ function ScrollToTop() {
     if (isElementId) {
       const element = document.getElementById(id);
       if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
+        element.scrollIntoView({ behavior: scrollBehavior() });
         return;
       }
     }

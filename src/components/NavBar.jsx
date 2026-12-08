@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { scrollBehavior } from "../utils/scroll";
 
 /* --------------------------------------------------------------------------
    NavBar — the fixed top bar on every page.
@@ -56,6 +57,7 @@ export default function NavBar() {
      - focus the first link when the panel opens (so keyboard/screen-reader
        users land inside it),
      - Escape closes it and returns focus to the hamburger button,
+     - Tab is trapped inside the panel while it's open,
      - body scroll is locked while it's open.
      Analogy: like opening the bank interface — you can't walk around behind
      it, and Esc puts you right back where you were. */
@@ -72,6 +74,26 @@ export default function NavBar() {
       if (event.key === "Escape") {
         setOpenKey(null);
         toggleRef.current?.focus();
+        return;
+      }
+
+      /* Focus trap: while the panel covers the page, Tab and Shift+Tab cycle
+         through the close button and the menu links only, so keyboard focus
+         can't wander onto hidden controls behind the panel.
+         Example: Tab on "Join the clan" (last) wraps to the close button. */
+      if (event.key !== "Tab") return;
+      const focusables = [toggleRef.current, ...(menuRef.current?.querySelectorAll("a") ?? [])].filter(Boolean);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const inside = focusables.includes(document.activeElement);
+
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -97,7 +119,7 @@ export default function NavBar() {
   const handleAnchorClick = (event, to) => {
     if (to.startsWith("/#") && location.pathname === "/") {
       event.preventDefault();
-      document.getElementById(to.substring(2))?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(to.substring(2))?.scrollIntoView({ behavior: scrollBehavior() });
     }
     setOpenKey(null);
   };
