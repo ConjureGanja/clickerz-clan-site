@@ -544,6 +544,10 @@ export default function ClickingGameWidget() {
           <button
             type="button"
             className="clicker-widget__btn clicker-widget__collapse"
+            /* Marked as a music control so tapping it only shows/hides the
+               player and never counts as the "first interaction" that
+               starts autoplay. */
+            data-music-control=""
             aria-expanded={!collapsed}
             aria-controls="clicker-widget-player"
             onClick={toggleCollapsed}
