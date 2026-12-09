@@ -16,6 +16,27 @@ import {
 } from "../utils/soundcloudPlayer";
 
 const PREFS_KEY = "clickerz-soundcloud-player";
+/* Remembers whether the visitor collapsed the player on their phone. */
+const COLLAPSED_KEY = "clickerz-soundcloud-player-collapsed";
+
+/* Collapsed by default: on a phone the open player covers about half the
+   screen, so we start small and let people open it when they want it.
+   Analogy: like a minimised chat window — still running, just tucked away. */
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+function writeCollapsed(value) {
+  try {
+    window.localStorage.setItem(COLLAPSED_KEY, value ? "true" : "false");
+  } catch {
+    // Private browsing can reject storage. The toggle still works for this visit.
+  }
+}
 const UNLOCK_EVENTS = ["pointerdown", "click", "touchstart", "scroll", "wheel"];
 const WIDGET_EVENTS = ["ready", "play", "pause", "finish", "error", "playProgress", "seek"];
 const PLAYLIST_RETRY_DELAYS = [500, 1500, 3000];
@@ -119,6 +140,7 @@ export default function ClickingGameWidget() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [nowPlaying, setNowPlaying] = useState(null);
   const [playlistStatus, setPlaylistStatus] = useState("loading");
+  const [collapsed, setCollapsed] = useState(readCollapsed);
 
   const activeTrack = tracks[currentIndex] || nowPlaying;
 
@@ -387,6 +409,34 @@ export default function ClickingGameWidget() {
     else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
   }, [currentIndex, tracks]);
 
+  /* Collapsible player (phones only — CSS hides the toggle elsewhere).
+     Collapsing only hides the player visually: the iframe stays mounted, so
+     the music keeps playing and nothing reloads.
+     The widget's real height is shared with the page as --player-space, so
+     the page's bottom padding shrinks with it and no content stays hidden
+     behind the bar.
+     Example: collapsed bar ≈ 130px tall → page reserves ≈ 130px, not 420px. */
+  useEffect(() => {
+    const node = widgetRef.current;
+    if (!node || !("ResizeObserver" in window)) return undefined;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--player-space", `${Math.ceil(node.offsetHeight)}px`);
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--player-space");
+    };
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((current) => {
+      writeCollapsed(!current);
+      return !current;
+    });
+  };
+
   const handleFrameLoad = () => {
     subscribeWidget(iframeRef.current);
     requestPlaylist(iframeRef.current);
@@ -452,6 +502,7 @@ export default function ClickingGameWidget() {
     <aside
       ref={widgetRef}
       className="clicker-widget"
+      data-collapsed={collapsed ? "true" : "false"}
       aria-label="Click score and SoundCloud player"
     >
       <div className="clicker-widget__scorebox">
@@ -489,9 +540,23 @@ export default function ClickingGameWidget() {
             {muted ? "Unmute" : "Mute"}
           </button>
           <span className="clicker-widget__vol">{muted ? "Muted" : playing ? "On" : "Ready"}</span>
+          {/* Phone-only: shows or hides the player and playlist below. */}
+          <button
+            type="button"
+            className="clicker-widget__btn clicker-widget__collapse"
+            /* Marked as a music control so tapping it only shows/hides the
+               player and never counts as the "first interaction" that
+               starts autoplay. */
+            data-music-control=""
+            aria-expanded={!collapsed}
+            aria-controls="clicker-widget-player"
+            onClick={toggleCollapsed}
+          >
+            {collapsed ? "Show player" : "Hide player"}
+          </button>
         </div>
 
-        <div className="clicker-widget__player">
+        <div className="clicker-widget__player" id="clicker-widget-player">
           {/* Kept mounted for the whole visit. Docking only moves this aside, so the iframe never reloads. */}
           <iframe
             ref={iframeRef}
