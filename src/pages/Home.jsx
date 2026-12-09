@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatGained, fetchCompetitionWinners, fetchGroupCompetitions } from "../utils/wom";
 import { cachedFetch } from "../utils/apiCache";
-import SectionBadge from "../components/SectionBadge";
+import SpineSection from "../components/SpineSection";
+import useCountUp from "../hooks/useCountUp";
+import useReducedMotion from "../hooks/useReducedMotion";
 
 const TTL_DISCORD = 60 * 1000;
 const TTL_WOM_STATS = 5 * 60 * 1000;
@@ -84,224 +86,258 @@ function formatCompDate(isoString) {
   });
 }
 
-function FloatingParticle({ delay, x, size, emoji }) {
+/* ==========================================================================
+   HERO
+   --------------------------------------------------------------------------
+   The first screen. Its one big "moment": the headline types itself in
+   line by line, then a pixel cursor glides in and clicks the end of it —
+   the same cross marker the rest of the site uses pops where it clicks.
+   After that the page is calm, and everything else only moves when you do.
+   ========================================================================== */
+
+/* The clan emblem on the right of the hero.
+   - Tilts in 3D toward your mouse (desktop + fine pointer only, and never
+     with reduced motion), so the logo feels like it's watching you.
+   - It's a real button: clicking it squishes it and pops a "+1", because
+     every click on this site already adds to your Clickerz score (see
+     ClickingGameWidget). The emblem just makes that score visible here.
+   Analogy: poking the pet that follows you around — it reacts every time. */
+function HeroEmblem() {
+  const wrapRef = useRef(null);
+  const reduce = useReducedMotion();
+  const [pops, setPops] = useState([]);
+
+  useEffect(() => {
+    const node = wrapRef.current;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!node || reduce || !finePointer) return undefined;
+
+    let frame = 0;
+    /* requestAnimationFrame throttles pointermove (which can fire 100+ times a
+       second) down to one style update per screen refresh. */
+    const handleMove = (event) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = event.clientX / window.innerWidth - 0.5; // -0.5 … 0.5
+        const y = event.clientY / window.innerHeight - 0.5;
+        node.style.setProperty("--tilt-y", `${(x * 18).toFixed(2)}deg`);
+        node.style.setProperty("--tilt-x", `${(y * -14).toFixed(2)}deg`);
+      });
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", handleMove);
+    };
+  }, [reduce]);
+
+  const handleClick = () => {
+    const id = Date.now() + Math.random();
+    // Random sideways drift so rapid clicks fan out instead of stacking.
+    const drift = Math.round((Math.random() - 0.5) * 80);
+    setPops((current) => [...current.slice(-5), { id, drift }]);
+    window.setTimeout(() => setPops((current) => current.filter((pop) => pop.id !== id)), 900);
+  };
+
   return (
-    <div
-      className="floating-particle"
-      style={{
-        left: `${x}%`,
-        bottom: "-20px",
-        fontSize: `${size}px`,
-        animationDuration: `${8 + delay * 2}s`,
-        animationDelay: `${delay}s`,
-      }}
-      aria-hidden="true"
-    >
-      {emoji}
+    <div className="emblem" ref={wrapRef}>
+      <button type="button" className="emblem__button" onClick={handleClick}>
+        <span className="visually-hidden">Click the clan emblem. Every click adds to your Clickerz score.</span>
+        <span className="emblem__ring" aria-hidden="true" />
+        {/* 560px WebP (≈90 KB) replaces the 5.8 MB PNG. width/height stop layout shift. */}
+        <img
+          src="/logo-560.webp"
+          alt=""
+          width="560"
+          height="668"
+          className="emblem__img"
+          fetchPriority="high"
+        />
+      </button>
+      <span className="emblem__pops" aria-hidden="true">
+        {pops.map((pop) => (
+          <span key={pop.id} className="emblem__pop" style={{ "--drift": `${pop.drift}px` }}>
+            +1
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
 
 function HeroSection({ discordOnline, womMemberCount }) {
-  const particles = [
-    { emoji: "⚔️", x: 10, delay: 0, size: 20 },
-    { emoji: "🛡️", x: 25, delay: 2, size: 18 },
-    { emoji: "💎", x: 40, delay: 4, size: 16 },
-    { emoji: "🎯", x: 55, delay: 1, size: 22 },
-    { emoji: "⭐", x: 70, delay: 3, size: 14 },
-    { emoji: "🏆", x: 85, delay: 5, size: 20 },
-    { emoji: "✨", x: 15, delay: 6, size: 16 },
-    { emoji: "🎮", x: 92, delay: 2.5, size: 18 },
-  ];
+  // Numbers roll up when they arrive from the APIs (see hooks/useCountUp.js).
+  const members = useCountUp(womMemberCount);
+  const online = useCountUp(discordOnline);
 
   return (
-    <section id="home" className="hero-section">
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="hero-orb hero-orb--one" aria-hidden="true" />
-      <div className="hero-orb hero-orb--two" aria-hidden="true" />
+    <section className="home-hero" aria-labelledby="hero-title">
+      <div className="home-hero__field" aria-hidden="true" />
 
-      {particles.map((p, i) => (
-        <FloatingParticle key={i} {...p} />
-      ))}
+      <div className="home-hero__inner">
+        <div className="home-hero__copy">
+          <h1 id="hero-title" className="home-hero__title">
+            {/* Each line is revealed left-to-right in pixel steps (home.css). */}
+            <span className="home-hero__line home-hero__line--one">Click together.</span>
+            <span className="home-hero__line home-hero__line--two">
+              Grow together.
+              {/* Decorative intro cursor: glides in and "clicks" the headline. */}
+              <span className="home-hero__cursor" aria-hidden="true" />
+            </span>
+          </h1>
 
-      <div className="container hero-content">
-        <div className="hero-logo-wrap">
-          <img src="/logo.png" alt="Clickerz Clan" className="hero-logo-img" />
-        </div>
+          <p className="home-hero__lede">
+            An Old School RuneScape clan where the only thing toxic is our blowpipe specs. No ego, no drama, just
+            gains.
+          </p>
 
-        <div className="hero-badge">
-          <span>🌿</span>
-          <span>OSRS Clan · Est. 2026</span>
-        </div>
-
-        <h1 className="hero-title">
-          Click Together.
-          <br />
-          <span>Grow Together.</span>
-        </h1>
-
-        <p className="hero-subtitle">
-          An OSRS clan where the only thing toxic is our <strong>blowpipe specs</strong>.
-          <br />
-          No ego. No drama. Just gains.
-        </p>
-
-        <div className="hero-actions">
-          <a href="#join" className="button button--primary">
-            🎮 Join the Clan
-          </a>
-          <a href="#values" className="button button--secondary">
-            Learn More ↓
-          </a>
-        </div>
-
-        <div className="hero-stats">
-          <div className="stat-card">
-            <div className="stat-card__value">
-              {womMemberCount !== null ? womMemberCount : "—"}
-            </div>
-            <div className="stat-card__label">Clan Members</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-card__value">
-              {discordOnline !== null ? discordOnline : "—"}
-            </div>
-            <div className="stat-card__label">Online Now</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-card__value">0</div>
-            <div className="stat-card__label">Tolerance for Toxicity</div>
+          <div className="home-hero__actions">
+            <a href="#join" className="button button--join">
+              Join the clan
+            </a>
+            <a href="#values" className="button button--secondary">
+              See what we&apos;re about
+            </a>
           </div>
         </div>
+
+        <HeroEmblem />
       </div>
 
-      <div className="scroll-indicator" aria-hidden="true">
-        <div>Scroll</div>
-        <div>↓</div>
-      </div>
+      {/* A <dl> because these are label → value pairs. Screen readers announce
+          them as "Clan members, 142" instead of a bare number. */}
+      <dl className="home-hero__stats">
+        <div className="hero-stat">
+          <dt>Clan members</dt>
+          <dd>{members ?? "—"}</dd>
+        </div>
+        <div className="hero-stat hero-stat--live">
+          <dt>
+            <span className="live-dot" aria-hidden="true" />
+            Online in Discord
+          </dt>
+          <dd>{online ?? "—"}</dd>
+        </div>
+        <div className="hero-stat">
+          <dt>Tolerance for toxicity</dt>
+          <dd>0</dd>
+        </div>
+        <div className="hero-stat">
+          <dt>Founded</dt>
+          <dd>2026</dd>
+        </div>
+      </dl>
     </section>
   );
 }
 
+/* ==========================================================================
+   VALUES — four things the clan stands for.
+   A plain list of "tiles" (no boxes around each one): the icon sits in a
+   notched square, and hops when you hover the item, so it reacts to you
+   without every card shouting at once.
+   ========================================================================== */
 function ValuesSection() {
   const values = [
     {
       icon: "🛡️",
-      title: "Zero Toxicity",
+      title: "Zero toxicity",
       desc: "We don't do 'sit kid.' Trash talk stays in PvP worlds. In our clan, everyone eats.",
-      color: "#87ceeb",
+      tone: "teal",
     },
     {
       icon: "🤝",
-      title: "Actually Helpful",
+      title: "Actually helpful",
       desc: "Ask a 'noob question' and get a real answer, not a 'just Google it.' We all started at Tutorial Island.",
-      color: "#ffd700",
+      tone: "gold",
     },
     {
       icon: "🎯",
-      title: "All Playstyles",
-      desc: "Ironman? PvMer? Skiller? Bankstander? We don't care what you click — just that you click with us.",
-      color: "#87ceeb",
+      title: "All playstyles",
+      desc: "Ironman? PvMer? Skiller? Bankstander? We don't care what you click, just that you click with us.",
+      tone: "gold",
     },
     {
       icon: "🏆",
-      title: "Growth Mindset",
-      desc: "Whether you're going for your first fire cape or speed-running inferno, we celebrate every W.",
-      color: "#ffd700",
+      title: "Growth mindset",
+      desc: "Whether you're going for your first fire cape or speed-running the Inferno, we celebrate every W.",
+      tone: "teal",
     },
   ];
 
   return (
-    <section id="values" className="page-section">
-      <div className="container">
-        <div className="section-header">
-          <SectionBadge tone="sky">Our Values</SectionBadge>
-          <h2 className="section-title">What We&apos;re About</h2>
-          <p className="section-subtitle">
-            Think of us as the clan hall where everyone&apos;s welcome at the table.
-          </p>
-        </div>
-
-        <div className="values-grid">
-          {values.map((value) => (
-            <article
-              key={value.title}
-              className="value-card"
-              style={{ "--card-accent": value.color }}
-            >
-              <div
-                className="value-card__icon"
-                style={{ background: `${value.color}18` }}
-              >
-                {value.icon}
-              </div>
-              <div>
-                <h3 className="value-card__title" style={{ color: value.color }}>
-                  {value.title}
-                </h3>
-                <p className="value-card__desc">{value.desc}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <SpineSection
+      id="values"
+      spine="Values"
+      title="What we're about"
+      intro="Think of us as the clan hall where everyone's welcome at the table."
+    >
+      <ul className="values-list">
+        {values.map((value) => (
+          <li key={value.title} className={`value value--${value.tone}`}>
+            <span className="value__icon notched" aria-hidden="true">
+              {value.icon}
+            </span>
+            <div>
+              <h3 className="value__title">{value.title}</h3>
+              <p className="value__desc">{value.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SpineSection>
   );
 }
 
+/* ==========================================================================
+   RULES — "Our 6 laws". These really are a numbered list (the clan refers
+   to them by number), so they get big gold numerals in an <ol>.
+   ========================================================================== */
 function RulesSection() {
   const rules = [
-    {
-      emoji: "💬",
-      text: "Be kind in CC and Discord. Banter is fine, punching down isn't.",
-    },
-    {
-      emoji: "🚫",
-      text: "No slurs, no hate speech, no exceptions. We don't care if you're joking.",
-    },
+    { emoji: "💬", text: "Be kind in CC and Discord. Banter is fine, punching down isn't." },
+    { emoji: "🚫", text: "No slurs, no hate speech, no exceptions. We don't care if you're joking." },
     {
       emoji: "🆘",
       text: "Help when you can. Everyone's learning something. That level 40 might be your next raid buddy.",
     },
-    {
-      emoji: "🎭",
-      text: "No scamming, no luring, no sketchy stuff. We play the game, not each other.",
-    },
-    {
-      emoji: "📢",
-      text: "If someone's being toxic, speak up or report it. We've got your back.",
-    },
-    {
-      emoji: "🎉",
-      text: "Celebrate others' achievements. A 99 is a 99, even if it's Cooking.",
-    },
+    { emoji: "🎭", text: "No scamming, no luring, no sketchy stuff. We play the game, not each other." },
+    { emoji: "📢", text: "If someone's being toxic, speak up or report it. We've got your back." },
+    { emoji: "🎉", text: "Celebrate others' achievements. A 99 is a 99, even if it's Cooking." },
   ];
 
   return (
-    <section id="rules" className="page-section page-section--gradient">
-      <div className="container narrow">
-        <div className="section-header">
-          <SectionBadge tone="teal">The Code</SectionBadge>
-          <h2 className="section-title">Our 6 Laws</h2>
-          <p className="section-subtitle">Simple rules. No 400-page terms of service.</p>
-        </div>
-
-        <div className="rules-list">
-          {rules.map((rule, index) => (
-            <article key={index} className="rule-card">
-              <div className="rule-card__number">{index + 1}</div>
-              <p className="rule-card__text">
-                <span className="rule-card__emoji">{rule.emoji}</span>
-                {rule.text}
-              </p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <SpineSection
+      id="rules"
+      spine="The code"
+      tone="gold"
+      className="spine-section--alt"
+      title="Our 6 laws"
+      intro="Simple rules. No 400-page terms of service."
+    >
+      <ol className="laws">
+        {rules.map((rule, index) => (
+          <li key={rule.text} className="law">
+            <span className="law__number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <p className="law__text">
+              <span className="law__emoji" aria-hidden="true">
+                {rule.emoji}
+              </span>
+              {rule.text}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </SpineSection>
   );
 }
 
+/* ==========================================================================
+   EVENTS — Skill of the Week / Boss of the Week, live from Wise Old Man.
+   ========================================================================== */
 function PreviousWinnersRow({ sotwWinners, botwWinners }) {
   if (!sotwWinners && !botwWinners) return null;
   const medals = ["🥇", "🥈", "🥉"];
@@ -313,34 +349,34 @@ function PreviousWinnersRow({ sotwWinners, botwWinners }) {
     return (
       <div className={`winner-card ${isSkill ? "winner-card--sky" : "winner-card--gold"}`}>
         <div className="winner-card__header">
-          <span className="winner-card__icon">{isSkill ? "🎒" : "🐉"}</span>
+          <span className="winner-card__icon" aria-hidden="true">
+            {isSkill ? "🎒" : "🐉"}
+          </span>
           <div>
-            <div className="winner-card__type">{isSkill ? "SOTW" : "BOTW"}</div>
+            <div className="winner-card__type">{isSkill ? "Skill of the week" : "Boss of the week"}</div>
             <div className="winner-card__metric">{formatMetricName(comp?.metric)}</div>
           </div>
-          <span className="event-status event-status--finished">🏁 Finished</span>
+          <span className="event-status event-status--finished">Finished</span>
         </div>
-        <div className="podium-list">
+        <ol className="podium-list">
           {top3.map((p, i) => (
-            <div key={p.player?.displayName ?? i} className="podium-entry">
-              <span className="podium-medal">{medals[i]}</span>
+            <li key={p.player?.displayName ?? i} className="podium-entry">
+              <span className="podium-medal" aria-hidden="true">
+                {medals[i]}
+              </span>
               <span className="podium-player">{p.player?.displayName ?? "—"}</span>
               <span className="podium-gained">{formatGained(p.progress?.gained, isSkill)}</span>
-            </div>
+            </li>
           ))}
-          {top3.length === 0 && <div className="podium-empty">No data yet.</div>}
-        </div>
+          {top3.length === 0 && <li className="podium-empty">No data yet.</li>}
+        </ol>
       </div>
     );
   };
 
   return (
-    <div style={{ marginTop: "3rem" }}>
-      <div className="section-header" style={{ textAlign: "left", marginBottom: "1.5rem" }}>
-        <h3 style={{ margin: 0, fontFamily: '"Press Start 2P", monospace', fontSize: "14px", color: "var(--text-muted)" }}>
-          Last Week&apos;s Champions
-        </h3>
-      </div>
+    <div className="winners-block">
+      <h3 className="winners-block__title">Last week&apos;s champions</h3>
       <div className="winners-grid">
         {renderMini(sotwWinners, true)}
         {renderMini(botwWinners, false)}
@@ -349,390 +385,400 @@ function PreviousWinnersRow({ sotwWinners, botwWinners }) {
   );
 }
 
-function EventsSection({ womComps, sotwWinners, botwWinners }) {
-  const cards = [];
+/* Picks the most relevant competition: live first, then upcoming, then the
+   most recently finished. Unchanged from the previous version. */
+function getPreferredCompetition(womComps, predicate) {
+  const statusPriority = { ongoing: 0, upcoming: 1 };
 
-  const getPreferredCompetition = (predicate) => {
-    const statusPriority = {
-      ongoing: 0,
-      upcoming: 1,
-    };
+  return womComps
+    .filter(predicate)
+    .sort((a, b) => {
+      const priorityA = statusPriority[a.status] ?? 2;
+      const priorityB = statusPriority[b.status] ?? 2;
+      const statusDiff = priorityA - priorityB;
 
-    return womComps
-      .filter(predicate)
-      .sort((a, b) => {
-        const priorityA = statusPriority[a.status] ?? 2;
-        const priorityB = statusPriority[b.status] ?? 2;
-        const statusDiff = priorityA - priorityB;
+      if (statusDiff !== 0) return statusDiff;
 
-        if (statusDiff !== 0) return statusDiff;
+      if (priorityA === 2) {
+        const timestampA = new Date(a.endsAt ?? a.startsAt ?? 0).getTime();
+        const timestampB = new Date(b.endsAt ?? b.startsAt ?? 0).getTime();
+        return (Number.isFinite(timestampB) ? timestampB : 0) - (Number.isFinite(timestampA) ? timestampA : 0);
+      }
 
-        if (priorityA === 2) {
-          const timestampA = new Date(a.endsAt ?? a.startsAt ?? 0).getTime();
-          const timestampB = new Date(b.endsAt ?? b.startsAt ?? 0).getTime();
-          return (Number.isFinite(timestampB) ? timestampB : 0) - (Number.isFinite(timestampA) ? timestampA : 0);
-        }
+      const timestampA = a.startsAt ? new Date(a.startsAt).getTime() : Infinity;
+      const timestampB = b.startsAt ? new Date(b.startsAt).getTime() : Infinity;
 
-        const timestampA = a.startsAt ? new Date(a.startsAt).getTime() : Infinity;
-        const timestampB = b.startsAt ? new Date(b.startsAt).getTime() : Infinity;
+      return (
+        (Number.isFinite(timestampA) ? timestampA : Infinity) - (Number.isFinite(timestampB) ? timestampB : Infinity)
+      );
+    })[0];
+}
 
-        return (Number.isFinite(timestampA) ? timestampA : Infinity) - (Number.isFinite(timestampB) ? timestampB : Infinity);
-      })[0];
+function buildEventCard(kind, comp) {
+  const isSkill = kind === "sotw";
+  const fallback = WEEKLY_EVENTS[kind];
+  const base = {
+    key: kind,
+    kind,
+    icon: isSkill ? "🎒" : "🐉",
+    tone: isSkill ? "teal" : "gold",
+    label: isSkill ? "Skill of the week" : "Boss of the week",
+    prize: fallback.prize,
+    notes: fallback.notes,
   };
 
-  const sotwComp = getPreferredCompetition(
-    (c) => WOM_SKILLS.has(c.metric)
-  );
-  const botwComp = getPreferredCompetition((c) => !WOM_SKILLS.has(c.metric));
-
-  if (sotwComp) {
-    cards.push({
-      key: "sotw",
-      icon: "🎒",
-      toneClass: "event-card--sky",
-      title: sotwComp.title || `SOTW — ${formatMetricName(sotwComp.metric)}`,
-      subtitle: `${sotwComp.participantCount ?? 0} participants competing for the most ${formatMetricName(sotwComp.metric)} XP this week.`,
-      startDate: formatCompDate(sotwComp.startsAt),
-      endDate: formatCompDate(sotwComp.endsAt),
-      prize: WEEKLY_EVENTS.sotw.prize,
-      notes: WEEKLY_EVENTS.sotw.notes,
+  if (comp) {
+    const metric = formatMetricName(comp.metric);
+    return {
+      ...base,
+      title: comp.title || `${kind.toUpperCase()}: ${metric}`,
+      subtitle: isSkill
+        ? `${comp.participantCount ?? 0} participants competing for the most ${metric} XP this week.`
+        : `${comp.participantCount ?? 0} participants competing for the highest ${metric} kill count this week.`,
+      startDate: formatCompDate(comp.startsAt),
+      endDate: formatCompDate(comp.endsAt),
       ctaLabel: "View on Wise Old Man",
-      ctaHref: `https://wiseoldman.net/competitions/${sotwComp.id}`,
-      status: sotwComp.status,
-    });
-  } else if (WEEKLY_EVENTS.sotw.enabled) {
-    cards.push({
-      key: "sotw",
-      icon: "🎒",
-      toneClass: "event-card--sky",
-      title: WEEKLY_EVENTS.sotw.title,
-      subtitle: WEEKLY_EVENTS.sotw.subtitle,
-      startDate: WEEKLY_EVENTS.sotw.startDate,
-      endDate: WEEKLY_EVENTS.sotw.endDate,
-      prize: WEEKLY_EVENTS.sotw.prize,
-      notes: WEEKLY_EVENTS.sotw.notes,
-      ctaLabel: WEEKLY_EVENTS.sotw.ctaLabel,
-      ctaHref: WEEKLY_EVENTS.sotw.ctaHref,
-      status: null,
-    });
+      ctaHref: `https://wiseoldman.net/competitions/${comp.id}`,
+      status: comp.status,
+    };
   }
 
-  if (botwComp) {
-    cards.push({
-      key: "botw",
-      icon: "🐉",
-      toneClass: "event-card--gold",
-      title: botwComp.title || `BOTW — ${formatMetricName(botwComp.metric)}`,
-      subtitle: `${botwComp.participantCount ?? 0} participants competing for the highest ${formatMetricName(botwComp.metric)} kill count this week.`,
-      startDate: formatCompDate(botwComp.startsAt),
-      endDate: formatCompDate(botwComp.endsAt),
-      prize: WEEKLY_EVENTS.botw.prize,
-      notes: WEEKLY_EVENTS.botw.notes,
-      ctaLabel: "View on Wise Old Man",
-      ctaHref: `https://wiseoldman.net/competitions/${botwComp.id}`,
-      status: botwComp.status,
-    });
-  } else if (WEEKLY_EVENTS.botw.enabled) {
-    cards.push({
-      key: "botw",
-      icon: "🐉",
-      toneClass: "event-card--gold",
-      title: WEEKLY_EVENTS.botw.title,
-      subtitle: WEEKLY_EVENTS.botw.subtitle,
-      startDate: WEEKLY_EVENTS.botw.startDate,
-      endDate: WEEKLY_EVENTS.botw.endDate,
-      prize: WEEKLY_EVENTS.botw.prize,
-      notes: WEEKLY_EVENTS.botw.notes,
-      ctaLabel: WEEKLY_EVENTS.botw.ctaLabel,
-      ctaHref: WEEKLY_EVENTS.botw.ctaHref,
-      status: null,
-    });
-  }
+  if (!fallback.enabled) return null;
+  return {
+    ...base,
+    title: fallback.title,
+    subtitle: fallback.subtitle,
+    startDate: fallback.startDate,
+    endDate: fallback.endDate,
+    ctaLabel: fallback.ctaLabel,
+    ctaHref: fallback.ctaHref,
+    status: null,
+  };
+}
+
+const STATUS_LABEL = { ongoing: "Live now", upcoming: "Starting soon", finished: "Finished" };
+
+function EventsSection({ womComps, sotwWinners, botwWinners }) {
+  const sotwComp = getPreferredCompetition(womComps, (c) => WOM_SKILLS.has(c.metric));
+  const botwComp = getPreferredCompetition(womComps, (c) => !WOM_SKILLS.has(c.metric));
+  const cards = [buildEventCard("sotw", sotwComp), buildEventCard("botw", botwComp)].filter(Boolean);
 
   return (
-    <section id="events" className="page-section">
-      <div className="container">
-        <div className="section-header">
-          <SectionBadge tone="gold">Weekly Events</SectionBadge>
-          <h2 className="section-title">SOTW / BOTW</h2>
-          <p className="section-subtitle">
-            Compete with your fellow Clickerz for glory and GP. Check Discord for details and to submit your scores.
-          </p>
-          <p className="reset-note">🕗 Events reset every Monday at 8 PM EST</p>
-        </div>
-
-        <div className="events-grid">
-          {cards.length > 0 ? (
-            cards.map((event) => (
-              <article key={event.key} className={`event-card ${event.toneClass}`}>
-                <div className="event-card__icon">{event.icon}</div>
+    <SpineSection
+      id="events"
+      spine="Events"
+      title="Skill and boss of the week"
+      intro="Compete with your fellow Clickerz for glory and GP. Check Discord for details and to submit your scores."
+      aside={<p className="reset-note">Events reset every Monday at 8 PM EST.</p>}
+    >
+      <div className="events-grid">
+        {cards.length > 0 ? (
+          cards.map((event) => (
+            <article key={event.key} className={`event-panel event-panel--${event.tone} notched`}>
+              <header className="event-panel__head">
+                <span className="event-panel__icon" aria-hidden="true">
+                  {event.icon}
+                </span>
+                <span className="event-panel__kind">{event.label}</span>
                 {event.status && (
                   <span className={`event-status event-status--${event.status}`}>
-                    {event.status === "ongoing" ? "🟢 Live" : "🕐 Upcoming"}
+                    {STATUS_LABEL[event.status] ?? event.status}
                   </span>
                 )}
-                <h3 className="event-card__title">{event.title}</h3>
-                <p className="event-card__subtitle">{event.subtitle}</p>
+              </header>
 
-                <div className="event-card__meta">
-                  <div>
-                    <span className="event-card__label">Start</span>
-                    <strong>{event.startDate ?? "TBD"}</strong>
-                  </div>
-                  <div>
-                    <span className="event-card__label">End</span>
-                    <strong>{event.endDate ?? "TBD"}</strong>
-                  </div>
+              <h3 className="event-panel__title">{event.title}</h3>
+              <p className="event-panel__subtitle">{event.subtitle}</p>
+
+              {/* The prize is the hook, so it's the biggest thing in the panel. */}
+              <p className="event-panel__prize">
+                <span className="visually-hidden">Prize: </span>
+                {event.prize}
+              </p>
+
+              <dl className="event-panel__meta">
+                <div>
+                  <dt>Starts</dt>
+                  <dd>{event.startDate ?? "TBD"}</dd>
                 </div>
-
-                <div className="event-card__detail">
-                  <span className="event-card__label">Prize</span>
-                  <p className="event-card__prize">{event.prize}</p>
+                <div>
+                  <dt>Ends</dt>
+                  <dd>{event.endDate ?? "TBD"}</dd>
                 </div>
+              </dl>
 
-                <div className="event-card__detail">
-                  <span className="event-card__label">Notes</span>
-                  <p>{event.notes}</p>
-                </div>
+              <p className="event-panel__notes">{event.notes}</p>
 
-                <a
-                  href={event.ctaHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button button--secondary event-card__button"
-                >
-                  {event.ctaLabel}
-                </a>
-              </article>
-            ))
-          ) : (
-            <div className="empty-state">
-              No weekly events active right now. Events auto-fill from{" "}
-              <a href={SITE_LINKS.wom} target="_blank" rel="noreferrer">
-                Wise Old Man
-              </a>{" "}
-              when a competition is live.
-            </div>
-          )}
-        </div>
-
-        <PreviousWinnersRow sotwWinners={sotwWinners} botwWinners={botwWinners} />
+              <a href={event.ctaHref} target="_blank" rel="noreferrer" className="button button--secondary">
+                {event.ctaLabel}
+              </a>
+            </article>
+          ))
+        ) : (
+          <div className="empty-state">
+            No weekly events are running right now. They fill in automatically from{" "}
+            <a href={SITE_LINKS.wom} target="_blank" rel="noreferrer">
+              Wise Old Man
+            </a>{" "}
+            when a competition starts.
+          </div>
+        )}
       </div>
-    </section>
+
+      <PreviousWinnersRow sotwWinners={sotwWinners} botwWinners={botwWinners} />
+    </SpineSection>
   );
 }
 
+/* ==========================================================================
+   LEADERBOARD — top clickers by total level / boss EHB.
+   The two tabs are a proper ARIA tablist (arrow keys move between them) and
+   a gold "slider" block glides under the active tab, so switching boards
+   visibly moves something instead of just recolouring a button.
+   ========================================================================== */
 const TOP_N = 10;
 const WOM_HISCORES_PAGE_SIZE = 100;
 const MAX_HISCORE_PAGES = 20;
 
+const LEADERBOARD_TABS = [
+  { id: "skills", label: "Total level", icon: "⚔️" },
+  { id: "bosses", label: "Boss EHB", icon: "🐉" },
+];
+
 function LeaderboardSection({ leaderboard }) {
   const [activeTab, setActiveTab] = useState("skills");
   const [showAll, setShowAll] = useState(false);
+  const tabRefs = useRef([]);
   const { data, loading, error } = leaderboard;
   const allEntries = activeTab === "skills" ? data.skills : data.bosses;
   const entries = showAll ? allEntries : allEntries.slice(0, TOP_N);
   const canToggle = allEntries.length > TOP_N;
+  const activeIndex = LEADERBOARD_TABS.findIndex((tab) => tab.id === activeTab);
 
-  const rankIcon = (rank) => {
-    if (rank === 1) return "🥇";
-    if (rank === 2) return "🥈";
-    if (rank === 3) return "🥉";
-    return activeTab === "skills" ? "⚔️" : "🐉";
+  const selectTab = (index) => {
+    setActiveTab(LEADERBOARD_TABS[index].id);
+    setShowAll(false);
+  };
+
+  /* Keyboard pattern for tabs (WAI-ARIA): Left/Right arrows move between
+     tabs and select them; only the active tab is in the Tab order. */
+  const handleTabKey = (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = (activeIndex + step + LEADERBOARD_TABS.length) % LEADERBOARD_TABS.length;
+    selectTab(next);
+    tabRefs.current[next]?.focus();
   };
 
   return (
-    <section id="leaderboards" className="page-section page-section--gradient">
-      <div className="container narrow">
-        <div className="section-header">
-          <SectionBadge tone="gold">Leaderboards</SectionBadge>
-          <h2 className="section-title">Top Clickers</h2>
-          <p className="section-subtitle">Our finest Clickerz — live from Wise Old Man, with deeper progress spotlights on the full boards.</p>
+    <SpineSection
+      id="leaderboards"
+      spine="Hiscores"
+      tone="gold"
+      className="spine-section--alt"
+      title="Top clickers"
+      intro="Our finest Clickerz, live from Wise Old Man. The full boards have deeper progress spotlights."
+    >
+      <div className="board">
+        <div
+          className="board-tabs"
+          role="tablist"
+          aria-label="Leaderboard type"
+          style={{ "--active": activeIndex, "--count": LEADERBOARD_TABS.length }}
+        >
+          <span className="board-tabs__slider" aria-hidden="true" />
+          {LEADERBOARD_TABS.map((tab, index) => (
+            <button
+              key={tab.id}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`board-tab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls="board-panel"
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              className="board-tab"
+              onClick={() => selectTab(index)}
+              onKeyDown={handleTabKey}
+            >
+              <span aria-hidden="true">{tab.icon}</span> {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="tab-switcher">
-          <button
-            type="button"
-            onClick={() => { setActiveTab("skills"); setShowAll(false); }}
-            className={activeTab === "skills" ? "tab-button tab-button--active" : "tab-button"}
-          >
-            ⚔️ Total Level
-          </button>
-          <button
-            type="button"
-            onClick={() => { setActiveTab("bosses"); setShowAll(false); }}
-            className={activeTab === "bosses" ? "tab-button tab-button--active" : "tab-button"}
-          >
-            🐉 Boss EHB
-          </button>
-        </div>
-
-        <div className="leaderboard-card">
+        <div
+          id="board-panel"
+          role="tabpanel"
+          aria-labelledby={`board-tab-${activeTab}`}
+          className="leaderboard-card board-panel"
+          /* key forces a fresh mount on tab switch so the rows replay their
+             quick cascade — the visible "the board changed" signal. */
+          key={activeTab}
+        >
           {loading ? (
             <div className="leaderboard-loading">Loading from Wise Old Man…</div>
           ) : entries.length === 0 ? (
             <div className="leaderboard-loading">
               {error
-                ? "⚠️ Could not reach Wise Old Man. Check back soon."
-                : "No data yet — add members to your WOM group to populate this."}
+                ? "Couldn't reach Wise Old Man. Try again in a few minutes."
+                : "No data yet. Add members to the Wise Old Man group to fill this board."}
             </div>
           ) : (
-            entries.map((player, index) => (
-              <div
-                key={`${activeTab}-${player.name}`}
-                className={index === 0 ? "leaderboard-row leaderboard-row--first" : "leaderboard-row"}
-              >
-                <div className="leaderboard-rank">{player.rank}</div>
-                <div className="leaderboard-icon">{rankIcon(player.rank)}</div>
-                <div className="leaderboard-name">{player.name}</div>
-                <div className="leaderboard-change">
-                  {player.change != null ? `▲ ${player.change}` : ""}
-                </div>
-                <div className="leaderboard-value">{player.value}</div>
-              </div>
-            ))
+            <ol className="board-rows">
+              {entries.map((player, index) => (
+                <li
+                  key={`${activeTab}-${player.name}`}
+                  className={`board-row ${player.rank <= 3 ? `board-row--top board-row--rank-${player.rank}` : ""}`}
+                  style={{ "--i": Math.min(index, 12) }}
+                >
+                  <span className="board-row__rank">{player.rank}</span>
+                  <span className="board-row__name">{player.name}</span>
+                  <span className="board-row__value">{player.value}</span>
+                </li>
+              ))}
+            </ol>
           )}
         </div>
 
-        {canToggle && (
-          <div style={{ textAlign: "center", marginTop: "1rem" }}>
-            <button
-              type="button"
-              className="button button--secondary"
-              aria-expanded={showAll}
-              onClick={() => setShowAll((prev) => !prev)}
-            >
-              {showAll ? "Show less" : "Show all"}
-            </button>
+        <div className="board-footer">
+          <p className="leaderboard-note">
+            {error ? (
+              "Couldn't reach Wise Old Man, so this data may be out of date."
+            ) : (
+              <>
+                Live data from{" "}
+                <a href={SITE_LINKS.wom} target="_blank" rel="noreferrer">
+                  Wise Old Man group #{WOM_GROUP_ID}
+                </a>
+              </>
+            )}
+          </p>
+          <div className="board-footer__actions">
+            {canToggle && (
+              <button
+                type="button"
+                className="button button--secondary"
+                aria-expanded={showAll}
+                aria-controls="board-panel"
+                onClick={() => setShowAll((prev) => !prev)}
+              >
+                {showAll ? "Show top 10" : `Show all ${allEntries.length}`}
+              </button>
+            )}
+            <Link to="/leaderboards" className="button button--secondary">
+              Open full leaderboards
+            </Link>
           </div>
-        )}
-
-        <p className="leaderboard-note">
-          {error ? (
-            "⚠️ Could not reach Wise Old Man — data may be stale."
-          ) : (
-            <>
-              Live data from{" "}
-              <a href={SITE_LINKS.wom} target="_blank" rel="noreferrer">
-                Wise Old Man Group #{WOM_GROUP_ID}
-              </a>
-            </>
-          )}
-        </p>
-
-        <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
-          <Link to="/leaderboards" className="button button--secondary">
-            See Full Leaderboards →
-          </Link>
         </div>
       </div>
-    </section>
+    </SpineSection>
   );
 }
 
+/* ==========================================================================
+   DISCORD — where the clan actually hangs out, plus the live giveaway.
+   ========================================================================== */
 function DiscordSection({ discordOnline }) {
   return (
-    <section className="page-section page-section--discord">
-      <div className="container narrow center-text">
-        <SectionBadge tone="purple">Community</SectionBadge>
-        <h2 className="section-title">Come Hang Out</h2>
-        <p className="section-subtitle section-subtitle--center">
-          Our Discord is where the magic happens. Events, giveaways, and good vibes — all in one place.
-        </p>
-
-        <div className="discord-card">
-          <div className="discord-card__icon">💬</div>
-          <h3 className="discord-card__title">Clickerz Discord</h3>
-          <div className="discord-card__status">
-            <span className="online-dot" />
-            <span>
-              {discordOnline !== null
-                ? `${discordOnline} members online right now`
-                : "Active Now"}
-            </span>
-          </div>
-
-          <div className="giveaway-banner">
-            <div className="giveaway-banner__icon">🎁</div>
-            <div>
-              <div className="giveaway-banner__title">Giveaways Live Right Now!</div>
-              <p className="giveaway-banner__text">
-                We run regular giveaways as a thank-you to all our members just for being part of the clan.
-                There&apos;s an active giveaway happening now — head to the <strong>#giveaways</strong> channel
-                in Discord to sign up. Winner selected from all who entered!
-              </p>
-            </div>
-          </div>
-
-          <a
-            href={SITE_LINKS.discord}
-            target="_blank"
-            rel="noreferrer"
-            className="button button--discord"
-          >
-            Join Discord &amp; Enter Giveaway
+    <SpineSection
+      id="discord"
+      spine="Discord"
+      tone="purple"
+      title="Come hang out"
+      intro="Our Discord is where the magic happens. Events, giveaways and good vibes, all in one place."
+    >
+      <div className="hangout">
+        <div className="hangout__status">
+          <p className="hangout__online">
+            <span className="live-dot" aria-hidden="true" />
+            {discordOnline !== null ? (
+              <>
+                <strong>{discordOnline}</strong> members online right now
+              </>
+            ) : (
+              "Active now"
+            )}
+          </p>
+          <a href={SITE_LINKS.discord} target="_blank" rel="noreferrer" className="button button--discord">
+            Join Discord and enter the giveaway
           </a>
         </div>
+
+        {/* The giveaway is a "loot drop": gold notched panel with a gift that
+            wobbles once when you hover it. */}
+        <aside className="loot notched" aria-labelledby="giveaway-title">
+          <span className="loot__icon" aria-hidden="true">
+            🎁
+          </span>
+          <div>
+            <h3 id="giveaway-title" className="loot__title">
+              Giveaway live now
+            </h3>
+            <p className="loot__text">
+              We run regular giveaways as a thank-you to everyone in the clan. There&apos;s one running now: head
+              to <strong>#giveaways</strong> in Discord to sign up. The winner is picked from everyone who entered.
+            </p>
+          </div>
+        </aside>
       </div>
-    </section>
+    </SpineSection>
   );
 }
 
+/* ==========================================================================
+   JOIN — the finale. Biggest type on the page after the hero, and the gold
+   "loot" button. Two short checklists: what you need, and who we're after.
+   ========================================================================== */
 function JoinSection() {
-  const requirements = [
-    "Any combat level",
-    "Must join Discord",
-    "Be respectful",
-    "Have fun",
-  ];
+  const requirements = ["Any combat level", "Join our Discord", "Be respectful", "Have fun"];
   const recruitingFor = [
     "Recruiters who can welcome and onboard new members",
-    "PvM-focused players for raids and group bossing events",
-    "Clan helpers and leadership support (assistants, managers, moderators)",
-    "Members who want to keep the clan efficient, active, and fun",
+    "PvM-focused players for raids and group bossing",
+    "Clan helpers and leadership support: assistants, managers, moderators",
+    "Members who want to keep the clan efficient, active and fun",
   ];
 
   return (
-    <section id="join" className="join-section">
-      <div className="join-pattern" aria-hidden="true" />
-      <div className="container narrow center-text">
-        <span className="join-icon" aria-hidden="true">⚔️</span>
-        <h2 className="join-title">Ready to Click?</h2>
-        <p className="join-subtitle">
-          No application fee. No 2000 total level requirement. Just be a decent human who likes clicking things.
+    <section id="join" className="join" aria-labelledby="join-title">
+      <div className="join__field" aria-hidden="true" />
+      <div className="container join__inner">
+        <h2 id="join-title" className="join__title">
+          Ready to click?
+        </h2>
+        <p className="join__lede">
+          No application fee. No 2,000 total level requirement. Just be a decent human who likes clicking things.
         </p>
 
-        <div className="requirements-list">
-          {requirements.map((item) => (
-            <span key={item} className="requirement-pill">
-              ✓ {item}
-            </span>
-          ))}
+        <div className="join__lists">
+          <div>
+            <h3 className="join__list-title">What you need</h3>
+            <ul className="checklist">
+              {requirements.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="join__list-title">We&apos;re recruiting</h3>
+            <ul className="checklist checklist--gold">
+              {recruitingFor.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <p className="join-subtitle" style={{ marginTop: "1.5rem", marginBottom: "0.75rem" }}>
-          We&apos;re currently recruiting for:
-        </p>
-        <div className="requirements-list">
-          {recruitingFor.map((item) => (
-            <span key={item} className="requirement-pill">
-              ✓ {item}
-            </span>
-          ))}
-        </div>
-
-        <a
-          href={SITE_LINKS.join}
-          target="_blank"
-          rel="noreferrer"
-          className="button button--join"
-        >
-          🎮 Join Clickerz
+        <a href={SITE_LINKS.join} target="_blank" rel="noreferrer" className="button button--join join__cta">
+          Join Clickerz on Discord
         </a>
       </div>
     </section>
   );
 }
+
 
 export default function Home() {
   const [discordOnline, setDiscordOnline] = useState(null);

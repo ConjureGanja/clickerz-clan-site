@@ -1,0 +1,332 @@
+/* ==========================================================================
+   CHROME — the nav bar and the footer (the frame around every page).
+   ========================================================================== */
+
+/* ── Nav bar ───────────────────────────────────────────────────────────── */
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+/* After scrolling, the bar becomes a solid "interface strip" with a
+   translucent blur so content slides underneath it, not through it. */
+.site-nav--scrolled {
+  background: rgba(12, 29, 34, 0.9);
+  border-bottom-color: var(--line);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* While the mobile menu is open we drop the blur. Gotcha: backdrop-filter
+   turns the header into the "containing block" for position: fixed children,
+   so the full-height menu panel would be squeezed into the 72px bar.
+   Analogy: a box inside a box — the inner one can't be bigger than its parent. */
+.site-nav--menu-open {
+  background: var(--ink);
+  backdrop-filter: none;
+}
+
+.nav-inner {
+  min-height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: var(--gutter);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-logo-img {
+  width: 40px;
+  height: 48px;
+  object-fit: contain;
+  /* A small hop when hovering the logo — the logo "answers" the cursor. */
+  transition: transform var(--dur) var(--ease-snap);
+}
+
+.logo:hover .nav-logo-img {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.nav-logo-text,
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--bone);
+  letter-spacing: 0.01em;
+}
+
+.nav-logo-text span,
+.footer-logo span {
+  color: var(--teal);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+/* Each nav link has a pixel bar beneath it (::after).
+   - Hover: the bar grows from the left in 4 chunky steps (steps(4)), like a
+     loading bar in an old game, instead of a smooth modern slide.
+   - Active page: the bar is full-width and teal, so you always know where
+     you are. */
+.nav-link {
+  position: relative;
+  padding: 0.6rem 0.65rem;
+  color: var(--fog);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) linear;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.2rem;
+  height: 3px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms steps(4, end);
+}
+
+.nav-link:hover {
+  color: var(--bone);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-link--active {
+  color: var(--bone);
+}
+
+.nav-link--active::after {
+  background: var(--teal);
+  transform: scaleX(1);
+}
+
+.nav-cta {
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* Hamburger → X. Three pixel bars that rotate into a cross when open. */
+.mobile-menu-button {
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.bar {
+  width: 22px;
+  height: 3px;
+  background: var(--bone);
+  transition: transform var(--dur) var(--ease-snap), opacity var(--dur-fast) linear;
+}
+
+.bar--top-open {
+  transform: translateY(9px) rotate(45deg);
+}
+
+.bar--middle-open {
+  opacity: 0;
+}
+
+.bar--bottom-open {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Mobile menu: full-height panel. Each link slides in on a 35ms stagger
+   driven by the --i index set in NavBar.jsx — one quick cascade that shows
+   the menu "opening", not decoration. */
+.mobile-menu {
+  position: fixed;
+  inset: var(--nav-h) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem var(--gutter) 2rem;
+  overflow-y: auto;
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+
+.mobile-menu-link {
+  padding: 0.7rem 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 600;
+  color: var(--fog);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line);
+  animation: menu-in 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+.mobile-menu-link--active {
+  color: var(--teal);
+}
+
+.mobile-menu-join {
+  margin-top: 1.5rem;
+  animation: menu-in 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.desktop-only {
+  display: flex;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* With 8 links + logo + CTA the bar needs ~1180px; below that we switch to
+   the hamburger instead of letting links wrap onto two lines. */
+@media (max-width: 1180px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: flex;
+  }
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+
+.site-footer {
+  padding: clamp(3rem, 2rem + 3vw, 5rem) 0 2rem;
+  background: var(--dark);
+  border-top: 1px solid var(--line);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 3rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-brand img {
+  width: 56px;
+  height: auto;
+}
+
+.footer-motto {
+  margin: 0.25rem 0 0;
+  color: var(--fog);
+}
+
+.footer-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.footer-group__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.footer-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.footer-group a,
+.footer-top {
+  color: var(--fog);
+  text-decoration: none;
+  transition: color var(--dur-fast) linear;
+}
+
+.footer-group a:hover,
+.footer-top:hover {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--line);
+  font-size: var(--step--1);
+  color: var(--mute);
+}
+
+.footer-base p {
+  margin: 0;
+  max-width: 70ch;
+}
+
+@media (max-width: 860px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .footer-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

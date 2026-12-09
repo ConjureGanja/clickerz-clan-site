@@ -14,7 +14,7 @@
   --poh-ink: #e8eef8;
   --poh-muted: #93a4bf;
   color: var(--poh-ink);
-  font-family: "Nunito", "Segoe UI", sans-serif;
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .poh-shell {
@@ -40,7 +40,8 @@
 
 .poh-title {
   margin: 0;
-  font-family: "Press Start 2P", "Courier New", monospace;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
   font-size: clamp(11px, 1.5vw, 15px);
   line-height: 1.6;
   color: var(--poh-gold);

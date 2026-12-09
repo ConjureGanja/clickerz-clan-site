@@ -46,9 +46,9 @@ export default function Guides() {
                 <article
                   key={guide.slug}
                   className="value-card"
-                  style={{ "--card-accent": TONE_COLORS[guide.tone] ?? "#87ceeb" }}
+                  style={{ "--card-accent": TONE_COLORS[guide.tone] ?? "#45f0cf" }}
                 >
-                  <div className="value-card__icon" style={{ background: `${TONE_COLORS[guide.tone] ?? "#87ceeb"}18` }}>
+                  <div className="value-card__icon" style={{ background: `${TONE_COLORS[guide.tone] ?? "#45f0cf"}18` }}>
                     {guide.emoji}
                   </div>
                   <div style={{ flex: 1 }}>
@@ -62,7 +62,7 @@ export default function Guides() {
                     </div>
                     <h3
                       className="value-card__title"
-                      style={{ color: TONE_COLORS[guide.tone] ?? "var(--sky)", fontSize: "16px" }}
+                      style={{ color: TONE_COLORS[guide.tone] ?? "var(--sky)", fontSize: "1.3rem" }}
                     >
                       {guide.title}
                     </h3>

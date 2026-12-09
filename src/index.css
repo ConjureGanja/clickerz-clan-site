@@ -1,543 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;500;600;700;800&display=swap");
-
-:root {
-  /* Dark base */
-  --bg: #0c0c0f;
-  --bg-soft: #131318;
-  --bg-card: #18181f;
-  --bg-card-2: #1f1f28;
-
-  /* Text */
-  --text: #e8e8f2;
-  --text-soft: #8888a8;
-  --text-muted: #484860;
-
-  /* Brand colors */
-  --sky: #87ceeb;       /* light sky blue — primary */
-  --sky-2: #b8e4f8;     /* lighter sky blue */
-  --sky-dim: #56a8c8;   /* darker sky for gradients */
-  --gold: #ffd700;      /* OSRS yellow */
-  --gold-2: #ffec6e;    /* lighter gold */
-  --discord: #5865f2;
-
-  /* Purple (used inline, adding as variable for consistency) */
-  --purple: #7c8aff;
-  --blue: #87ceeb;
-  --blue-2: #b8e4f8;
-  --teal: #56c8e8;
-  --white: #ffffff;
-  --dark: #07070a;
-  --dark-2: #0c0c0f;
-
-  /* UI */
-  --border: rgba(135, 206, 235, 0.1);
-  --border-gold: rgba(255, 215, 0, 0.15);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 10px 40px rgba(135, 206, 235, 0.15);
-  --radius: 24px;
-  --radius-sm: 14px;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Nunito", sans-serif;
-  overflow-x: hidden;
-}
-
-a {
-  color: inherit;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-button {
-  font: inherit;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-code {
-  background: rgba(135, 206, 235, 0.08);
-  color: var(--sky);
-  padding: 0.15rem 0.35rem;
-  border-radius: 6px;
-  font-size: 0.9em;
-}
-
-.app-shell {
-  min-height: 100vh;
-  background: var(--bg);
-}
-
-main {
-  min-width: 0;
-}
-
-.page-fallback {
-  min-height: 40vh;
-  display: grid;
-  place-items: center;
-  color: var(--text-soft);
-  font-weight: 800;
-}
-
-.container {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-}
-
-.narrow {
-  width: min(780px, calc(100% - 2rem));
-}
-
-.center-text {
-  text-align: center;
-}
-
-/* ── Nav ─────────────────────────────────────────── */
-
-.site-nav {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 1000;
-  transition: all 0.25s ease;
-}
-
-.site-nav--scrolled {
-  background: rgba(12, 12, 15, 0.92);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 1px 30px rgba(0, 0, 0, 0.6);
-  border-bottom: 1px solid var(--border);
-}
-
-.nav-inner {
-  min-height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  text-decoration: none;
-}
-
-.nav-logo-img {
-  width: 52px;
-  height: 52px;
-  border-radius: 0;
-  object-fit: contain;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 6px rgba(135, 206, 235, 0.25));
-}
-
-.nav-logo-text {
-  font-family: "Press Start 2P", monospace;
-  color: var(--sky);
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.nav-logo-text span {
-  color: var(--gold);
-}
-
-.footer-logo {
-  font-family: "Press Start 2P", monospace;
-  color: var(--sky);
-  text-decoration: none;
-  line-height: 1.6;
-}
-
-.footer-logo span {
-  color: var(--gold);
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1.35rem;
-}
-
-.nav-link {
-  text-decoration: none;
-  color: var(--text-soft);
-  font-weight: 700;
-  font-size: 15px;
-  padding-bottom: 4px;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s ease;
-}
-
-.nav-link:hover,
-.nav-link--active {
-  color: var(--sky);
-  border-bottom-color: var(--sky);
-}
-
-.mobile-menu-button {
-  border: 0;
-  background: transparent;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem;
-  cursor: pointer;
-}
-
-.bar {
-  width: 24px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--sky);
-  transition: all 0.2s ease;
-}
-
-.bar--top-open {
-  transform: rotate(45deg) translateY(6px);
-}
-
-.bar--middle-open {
-  opacity: 0;
-}
-
-.bar--bottom-open {
-  transform: rotate(-45deg) translateY(-6px);
-}
-
-.mobile-menu {
-  background: rgba(12, 12, 15, 0.98);
-  border-top: 1px solid var(--border);
-  padding: 0 1rem 1rem;
-}
-
-.mobile-menu-link {
-  display: block;
-  padding: 0.9rem 0.25rem;
-  text-decoration: none;
-  color: var(--sky);
-  font-weight: 800;
-  border-bottom: 1px solid rgba(135, 206, 235, 0.08);
-}
-
-.desktop-only {
-  display: flex;
-}
-
-.mobile-only {
-  display: none;
-}
-
-/* ── Hero ────────────────────────────────────────── */
-
-.hero-section {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-section--compact {
-  min-height: 40vh;
-  padding-top: 100px;
-}
-
-.hero-section--compact .hero-content {
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-}
-
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.25;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, rgba(135, 206, 235, 0.18) 1px, transparent 0);
-  background-size: 40px 40px;
-}
-
-.hero-orb {
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-}
-
-.hero-orb--one {
-  top: 5rem;
-  right: 5rem;
-  width: 22rem;
-  height: 22rem;
-  opacity: 0.12;
-  background: radial-gradient(circle, #87ceeb, transparent);
-  filter: blur(80px);
-}
-
-.hero-orb--two {
-  left: 3rem;
-  bottom: 8rem;
-  width: 16rem;
-  height: 16rem;
-  opacity: 0.1;
-  background: radial-gradient(circle, #ffd700, transparent);
-  filter: blur(70px);
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding-top: 6rem;
-  padding-bottom: 4rem;
-}
-
-.hero-logo-wrap {
-  margin: 0 auto 2rem;
-  width: 180px;
-  height: 180px;
-  animation: fadeInDown 0.6s ease-out;
-}
-
-.hero-logo-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  object-fit: contain;
-  filter: drop-shadow(0 0 40px rgba(135, 206, 235, 0.2)) drop-shadow(0 0 80px rgba(255, 215, 0, 0.08));
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 1rem;
-  border-radius: 999px;
-  margin-bottom: 2rem;
-  background: rgba(135, 206, 235, 0.08);
-  border: 1px solid rgba(135, 206, 235, 0.18);
-  color: var(--sky);
-  font-weight: 800;
-  animation: fadeInDown 0.6s ease-out;
-}
-
-.hero-title {
-  margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: clamp(26px, 4.5vw, 48px);
-  line-height: 1.5;
-  color: var(--text);
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.hero-title span {
-  background: linear-gradient(135deg, var(--sky), var(--gold));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-subtitle {
-  margin: 2rem auto 0;
-  max-width: 660px;
-  font-size: clamp(16px, 2.4vw, 20px);
-  line-height: 1.7;
-  color: var(--text-soft);
-  animation: fadeInUp 1s ease-out;
-}
-
-.hero-subtitle strong {
-  color: var(--sky);
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 2.5rem;
-  animation: fadeInUp 1.2s ease-out;
-}
-
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.5rem 2rem;
-  margin-top: 4rem;
-  animation: fadeInUp 1.4s ease-out;
-}
-
-.stat-card {
-  text-align: center;
-}
-
-.stat-card__value {
-  font-family: "Press Start 2P", monospace;
-  font-size: 24px;
-  color: var(--gold);
-  line-height: 1.5;
-}
-
-.stat-card__label {
-  margin-top: 0.5rem;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.scroll-indicator {
-  position: absolute;
-  left: 50%;
-  bottom: 2rem;
-  transform: translateX(-50%);
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 12px;
-  animation: bounce 2s ease-in-out infinite;
-}
-
-.floating-particle {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0;
-  animation-name: floatUp;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-/* ── Buttons ─────────────────────────────────────── */
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  min-height: 52px;
-  padding: 0.95rem 1.5rem;
-  border-radius: 16px;
-  text-decoration: none;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.button:hover {
-  transform: translateY(-2px);
-}
-
-.button--primary {
-  color: #0c0c0f;
-  background: linear-gradient(135deg, var(--sky), var(--sky-2));
-  box-shadow: 0 4px 20px rgba(135, 206, 235, 0.25);
-}
-
-.button--primary:hover {
-  box-shadow: 0 8px 30px rgba(135, 206, 235, 0.4);
-}
-
-.button--secondary {
-  color: var(--sky);
-  background: rgba(135, 206, 235, 0.07);
-  border: 2px solid rgba(135, 206, 235, 0.2);
-}
-
-.button--secondary:hover {
-  background: rgba(135, 206, 235, 0.12);
-  border-color: rgba(135, 206, 235, 0.35);
-}
-
-.button--discord {
-  color: white;
-  background: var(--discord);
-  box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3);
-}
-
-.button--join {
-  font-family: "Press Start 2P", monospace;
-  font-size: 13px;
-  color: #0c0c0f;
-  background: linear-gradient(135deg, var(--gold), var(--gold-2));
-  box-shadow: 0 4px 24px rgba(255, 215, 0, 0.3), 0 0 60px rgba(255, 215, 0, 0.08);
-  padding-inline: 2rem;
-  min-height: 62px;
-}
-
-.button--join:hover {
-  box-shadow: 0 8px 40px rgba(255, 215, 0, 0.45), 0 0 80px rgba(255, 215, 0, 0.15);
-}
-
-/* ── Sections ────────────────────────────────────── */
-
-.page-section {
-  padding: 6rem 0;
-  background: var(--bg);
-}
-
-.page-section--gradient {
-  background: linear-gradient(180deg, var(--bg) 0%, #0f0f16 50%, var(--bg) 100%);
-}
-
-.page-section--discord {
-  background: linear-gradient(180deg, var(--bg) 0%, #0a0a12 100%);
-}
-
-.section-header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.section-badge {
-  display: inline-block;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 1rem;
-}
-
-.section-title {
-  margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: clamp(18px, 3vw, 28px);
-  line-height: 1.6;
-  color: var(--text);
-}
-
-.section-subtitle {
-  max-width: 680px;
-  margin: 0.85rem auto 0;
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--text-soft);
-}
-
-.section-subtitle--center {
-  max-width: 560px;
-}
-
-/* ── Values ──────────────────────────────────────── */
+/* ==========================================================================
+   COMPONENT & PAGE STYLES
+   --------------------------------------------------------------------------
+   Shared components (event cards, leaderboards, the Clickerz widget) and the
+   sub-pages (Soundcloud/clicking game, Leaderboards, Stats, Guides).
+   Global tokens, base styles, nav/footer, the home page and effects now live
+   in src/styles/ — see main.jsx for the import order.
+   Colours here come from the tokens (var(--sky) is now the clan teal, etc.).
+   ========================================================================== */
+
+/* ── Guide cards (Guides page) ─────────────────────────────────────────────
+   Two-up grid of guide previews. Each card's accent colour comes in through
+   --card-accent (set inline per guide tone), used for the hover frame.
+   Analogy: book covers on a shelf — same size and shape, different colour. */
 
 .values-grid {
   display: grid;
@@ -546,28 +20,26 @@ main {
 }
 
 .value-card {
+  --notch: var(--notch-lg);
   display: flex;
   align-items: flex-start;
   gap: 1.25rem;
-  padding: 2rem;
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.08);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  padding: 1.75rem;
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--line);
+  clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch));
+  transition: box-shadow var(--dur) linear, transform var(--dur) var(--ease-snap);
 }
 
 .value-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: color-mix(in srgb, var(--card-accent) 30%, transparent);
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 2px var(--card-accent, var(--teal));
 }
 
 .value-card__icon {
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  border-radius: 16px;
   display: grid;
   place-items: center;
   font-size: 1.75rem;
@@ -575,65 +47,21 @@ main {
 
 .value-card__title {
   margin: 0 0 0.75rem;
-  font-family: "Press Start 2P", monospace;
-  font-size: 13px;
-  line-height: 1.6;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .value-card__desc {
   margin: 0;
-  color: var(--text-soft);
-  font-size: 15px;
-  line-height: 1.7;
+  color: var(--fog);
+  line-height: 1.65;
 }
 
-/* ── Rules ───────────────────────────────────────── */
-
-.rules-list {
-  display: grid;
-  gap: 1rem;
-}
-
-.rule-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-radius: 18px;
-  background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.06);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.rule-card:hover {
-  transform: translateX(8px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-
-.rule-card__number {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, rgba(135, 206, 235, 0.12), rgba(255, 215, 0, 0.08));
-  color: var(--sky);
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
-}
-
-.rule-card__text {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 16px;
-  line-height: 1.7;
-}
-
-.rule-card__emoji {
-  margin-right: 0.45rem;
-  font-size: 18px;
+@media (max-width: 900px) {
+  .values-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Events ──────────────────────────────────────── */
@@ -645,42 +73,41 @@ main {
 }
 
 .event-card {
+  --notch: var(--notch-lg);
   padding: 2rem;
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.08);
-  box-shadow: var(--shadow-sm);
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--line);
+  clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch));
 }
 
 .event-card--sky {
-  border-color: rgba(135, 206, 235, 0.18);
-  box-shadow: 0 0 40px rgba(135, 206, 235, 0.04);
+  box-shadow: inset 0 0 0 2px rgba(69, 240, 207, 0.35);
 }
 
 .event-card--gold {
-  border-color: rgba(255, 215, 0, 0.18);
-  box-shadow: 0 0 40px rgba(255, 215, 0, 0.04);
+  box-shadow: inset 0 0 0 2px rgba(255, 201, 60, 0.35);
 }
 
 .event-card__icon {
   width: 58px;
   height: 58px;
-  border-radius: 16px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   font-size: 1.9rem;
   margin-bottom: 1rem;
-  background: rgba(135, 206, 235, 0.08);
+  background: rgba(69, 240, 207, 0.08);
 }
 
 .event-card--gold .event-card__icon {
-  background: rgba(255, 215, 0, 0.08);
+  background: rgba(255, 201, 60, 0.08);
 }
 
 .event-card__title {
   margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: 14px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 20px;
   line-height: 1.6;
   color: var(--sky);
 }
@@ -705,10 +132,8 @@ main {
 
 .event-card__label {
   display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 0.35rem;
 }
@@ -724,45 +149,55 @@ main {
 }
 
 .event-card__detail .event-card__prize {
-  font-family: "Press Start 2P", monospace;
-  font-size: 18px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 25px;
   color: var(--gold);
   line-height: 1.5;
-  text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  text-shadow: 0 0 20px rgba(255, 201, 60, 0.3);
 }
 
 .event-card__button {
   margin-top: 0.5rem;
 }
 
+/* Status chips: a small pixel square + word. "Live" uses the moss green
+   that also marks Discord's online count, so green = live everywhere. */
 .event-status {
-  display: inline-block;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 13px;
   font-weight: 700;
-  padding: 0.2em 0.7em;
-  border-radius: 999px;
+  padding: 0.3em 0.7em;
   margin-bottom: 0.75rem;
-  letter-spacing: 0.04em;
+  background: var(--ink-3);
+  color: var(--fog);
+}
+
+.event-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
 }
 
 .event-status--ongoing {
-  background: rgba(0, 200, 100, 0.12);
-  color: #4ade80;
+  background: rgba(139, 212, 80, 0.14);
+  color: #8bd450;
 }
 
 .event-status--upcoming {
-  background: rgba(135, 206, 235, 0.12);
-  color: #87ceeb;
+  background: rgba(69, 240, 207, 0.12);
+  color: #45f0cf;
 }
 
 .empty-state {
   grid-column: 1 / -1;
-  text-align: center;
   padding: 2rem;
-  background: var(--bg-card);
-  border-radius: 18px;
-  border: 1px dashed rgba(135, 206, 235, 0.15);
-  color: var(--text-soft);
+  background: var(--ink-2);
+  border: 2px dashed var(--line);
+  color: var(--fog);
 }
 
 /* ── Leaderboard ─────────────────────────────────── */
@@ -783,34 +218,33 @@ main {
 }
 
 .tab-button {
-  border: 1px solid rgba(135, 206, 235, 0.12);
-  background: var(--bg-card);
-  color: var(--text-soft);
+  border: 0;
+  box-shadow: inset 0 0 0 2px var(--line);
+  background: var(--ink-2);
+  color: var(--fog);
   padding: 0.8rem 1.25rem;
-  border-radius: 12px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab-button:hover {
-  border-color: rgba(135, 206, 235, 0.25);
+  border-color: rgba(69, 240, 207, 0.25);
   color: var(--sky);
 }
 
 .tab-button--active {
-  color: #0c0c0f;
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--sky), var(--sky-2));
-  box-shadow: 0 4px 14px rgba(135, 206, 235, 0.25);
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--gold-deep);
 }
 
 .leaderboard-card {
   overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.1);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--line);
 }
 
 .leaderboard-row {
@@ -819,7 +253,7 @@ main {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid rgba(135, 206, 235, 0.04);
+  border-bottom: 1px solid rgba(69, 240, 207, 0.04);
   transition: background 0.2s ease;
 }
 
@@ -828,11 +262,11 @@ main {
 }
 
 .leaderboard-row:hover {
-  background: rgba(135, 206, 235, 0.04);
+  background: rgba(69, 240, 207, 0.04);
 }
 
 .leaderboard-row--first {
-  background: linear-gradient(90deg, rgba(255, 215, 0, 0.06), transparent);
+  background: linear-gradient(90deg, rgba(255, 201, 60, 0.06), transparent);
 }
 
 .leaderboard-rank {
@@ -840,16 +274,16 @@ main {
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
-  background: rgba(135, 206, 235, 0.06);
+  background: rgba(69, 240, 207, 0.06);
   color: var(--text-muted);
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 14px;
 }
 
 .leaderboard-row--first .leaderboard-rank {
   color: var(--gold);
-  background: rgba(255, 215, 0, 0.1);
+  background: rgba(255, 201, 60, 0.1);
 }
 
 .leaderboard-icon {
@@ -865,13 +299,14 @@ main {
 .leaderboard-change {
   font-size: 12px;
   font-weight: 800;
-  color: #4ade80;
+  color: #8bd450;
   text-align: right;
 }
 
 .leaderboard-value {
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 15px;
   color: var(--sky);
   text-align: right;
 }
@@ -894,10 +329,10 @@ main {
   max-height: calc(100vh - 5.5rem);
   overflow: auto;
   padding: 0.9rem;
-  border-radius: 18px;
-  background: rgba(24, 24, 31, 0.92);
-  border: 1px solid rgba(135, 206, 235, 0.2);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 30px rgba(135, 206, 235, 0.08);
+  border-radius: 6px;
+  background: rgba(19, 44, 51, 0.92);
+  border: 1px solid rgba(69, 240, 207, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 30px rgba(69, 240, 207, 0.08);
   backdrop-filter: blur(18px);
   transform: translateY(-50%);
 }
@@ -912,9 +347,10 @@ main {
 
 .clicker-widget__score {
   margin-top: 0.35rem;
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--font-num);
+  font-weight: 400;
   color: var(--gold);
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -943,7 +379,7 @@ main {
 .clicker-widget__divider {
   margin: 0.6rem 0;
   border: 0;
-  border-top: 1px solid rgba(135, 206, 235, 0.12);
+  border-top: 1px solid rgba(69, 240, 207, 0.12);
 }
 
 .clicker-widget__music {
@@ -969,8 +405,8 @@ main {
 }
 
 .clicker-widget__btn {
-  border: 1px solid rgba(135, 206, 235, 0.18);
-  background: rgba(135, 206, 235, 0.07);
+  border: 1px solid rgba(69, 240, 207, 0.18);
+  background: rgba(69, 240, 207, 0.07);
   color: var(--sky);
   border-radius: 7px;
   min-width: 44px;
@@ -994,7 +430,7 @@ main {
   width: 100%;
   height: 300px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #101016;
 }
 
@@ -1014,9 +450,9 @@ main {
   max-height: 168px;
   overflow: auto;
   overscroll-behavior: contain;
-  border-radius: 12px;
+  border-radius: 6px;
   background: rgba(12, 12, 15, 0.45);
-  border: 1px solid rgba(135, 206, 235, 0.12);
+  border: 1px solid rgba(69, 240, 207, 0.12);
 }
 
 .clicker-widget__track {
@@ -1028,7 +464,7 @@ main {
   min-height: 44px;
   padding: 0.4rem 0.55rem;
   border: 0;
-  border-bottom: 1px solid rgba(135, 206, 235, 0.08);
+  border-bottom: 1px solid rgba(69, 240, 207, 0.08);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -1038,7 +474,7 @@ main {
 }
 
 .clicker-widget__track:hover {
-  background: rgba(135, 206, 235, 0.1);
+  background: rgba(69, 240, 207, 0.1);
 }
 
 .clicker-widget__track:focus-visible {
@@ -1047,7 +483,7 @@ main {
 }
 
 .clicker-widget__track[aria-current="true"] {
-  background: rgba(255, 215, 0, 0.12);
+  background: rgba(255, 201, 60, 0.12);
   color: var(--gold);
 }
 
@@ -1165,14 +601,15 @@ main {
 }
 
 .clicker-widget__btn:hover {
-  background: rgba(135, 206, 235, 0.18);
+  background: rgba(69, 240, 207, 0.18);
 }
 
 .clicker-widget__vol {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 900;
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
   flex: 1;
   text-align: center;
   overflow: hidden;
@@ -1184,7 +621,7 @@ main {
 }
 
 .clicking-game-hero {
-  border-bottom: 1px solid rgba(135, 206, 235, 0.08);
+  border-bottom: 1px solid rgba(69, 240, 207, 0.08);
 }
 
 .clicking-game-arena {
@@ -1205,8 +642,8 @@ main {
 .clicking-score-card,
 .clicking-panel-card {
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(31, 31, 40, 0.96), rgba(24, 24, 31, 0.94));
-  border: 1px solid rgba(135, 206, 235, 0.12);
+  background: linear-gradient(180deg, rgba(31, 31, 40, 0.96), rgba(19, 44, 51, 0.94));
+  border: 1px solid rgba(69, 240, 207, 0.12);
   box-shadow: var(--shadow-md);
 }
 
@@ -1227,11 +664,12 @@ main {
 
 .clicking-score-card__score {
   margin: 1.25rem 0;
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--font-num);
+  font-weight: 400;
   font-size: clamp(46px, 9vw, 112px);
   line-height: 1.2;
   color: var(--gold);
-  text-shadow: 0 0 34px rgba(255, 215, 0, 0.18);
+  text-shadow: 0 0 34px rgba(255, 201, 60, 0.18);
   overflow-wrap: anywhere;
 }
 
@@ -1250,13 +688,14 @@ main {
   margin-bottom: 1rem;
   padding: 0.55rem 0.8rem;
   border-radius: 999px;
-  font-family: "Press Start 2P", monospace;
-  font-size: 12px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 17px;
   animation: fadeInDown 0.2s ease-out;
 }
 
 .clicking-bonus--good {
-  color: #4ade80;
+  color: #8bd450;
   background: rgba(74, 222, 128, 0.1);
 }
 
@@ -1277,8 +716,9 @@ main {
 .clicking-panel-card h2 {
   margin: 0 0 0.75rem;
   color: var(--sky);
-  font-family: "Press Start 2P", monospace;
-  font-size: 15px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 21px;
   line-height: 1.6;
 }
 
@@ -1316,8 +756,8 @@ main {
   min-height: 44px;
   margin: 0.5rem 0 1rem;
   padding: 0.9rem 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(135, 206, 235, 0.18);
+  border-radius: 6px;
+  border: 1px solid rgba(69, 240, 207, 0.18);
   background: rgba(12, 12, 15, 0.72);
   color: var(--text);
   font: inherit;
@@ -1325,8 +765,8 @@ main {
 }
 
 .clicking-name-input:focus {
-  border-color: rgba(135, 206, 235, 0.5);
-  box-shadow: 0 0 0 4px rgba(135, 206, 235, 0.08);
+  border-color: rgba(69, 240, 207, 0.5);
+  box-shadow: 0 0 0 4px rgba(69, 240, 207, 0.08);
 }
 
 .clicking-leaderboard-wrap {
@@ -1360,7 +800,7 @@ main {
   pointer-events: auto;
   touch-action: manipulation;
   user-select: none;
-  background: rgba(24, 24, 31, 0.84);
+  background: rgba(19, 44, 51, 0.84);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   animation: clickingFloatUp linear forwards;
 }
@@ -1380,7 +820,7 @@ main {
 }
 
 .clicking-floater--good {
-  color: #4ade80;
+  color: #8bd450;
   border: 1px solid rgba(74, 222, 128, 0.22);
 }
 
@@ -1389,243 +829,7 @@ main {
   border: 1px solid rgba(251, 113, 133, 0.22);
 }
 
-/* ── Discord ─────────────────────────────────────── */
-
-.discord-card {
-  max-width: 480px;
-  margin: 2rem auto 0;
-  padding: 2rem;
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  border: 1px solid rgba(88, 101, 242, 0.2);
-  box-shadow: var(--shadow-md);
-  text-align: center;
-}
-
-.discord-card__icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1rem;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  font-size: 36px;
-  background: linear-gradient(135deg, #5865f2, #7c8aff);
-}
-
-.discord-card__title {
-  margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text);
-}
-
-.discord-card__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  color: var(--text-soft);
-  font-weight: 700;
-}
-
-.online-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
-}
-
-/* Giveaway banner inside discord card */
-
-.giveaway-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  text-align: left;
-  margin: 1.5rem 0;
-  padding: 1.25rem;
-  border-radius: 16px;
-  background: rgba(255, 215, 0, 0.06);
-  border: 1px solid rgba(255, 215, 0, 0.18);
-}
-
-.giveaway-banner__icon {
-  font-size: 2rem;
-  flex-shrink: 0;
-  line-height: 1;
-}
-
-.giveaway-banner__title {
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
-  color: var(--gold);
-  line-height: 1.6;
-  margin-bottom: 0.6rem;
-}
-
-.giveaway-banner__text {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-soft);
-  line-height: 1.7;
-}
-
-.giveaway-banner__text strong {
-  color: var(--sky);
-}
-
-/* ── Join ────────────────────────────────────────── */
-
-.join-section {
-  position: relative;
-  overflow: hidden;
-  padding: 6rem 0;
-  background: linear-gradient(135deg, #0a0a0e 0%, #06060a 100%);
-}
-
-.join-pattern {
-  position: absolute;
-  inset: 0;
-  opacity: 0.12;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, rgba(135, 206, 235, 0.4) 1px, transparent 0);
-  background-size: 32px 32px;
-}
-
-.join-icon {
-  display: block;
-  font-size: 48px;
-  margin-bottom: 1.5rem;
-}
-
-.join-title {
-  margin: 0;
-  font-family: "Press Start 2P", monospace;
-  font-size: clamp(18px, 3vw, 32px);
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.join-subtitle {
-  max-width: 560px;
-  margin: 1rem auto 0;
-  color: var(--text-muted);
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-.requirements-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.9rem;
-  margin: 2rem 0 2.5rem;
-}
-
-.requirement-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1rem;
-  border-radius: 999px;
-  color: var(--sky);
-  background: rgba(135, 206, 235, 0.07);
-  border: 1px solid rgba(135, 206, 235, 0.18);
-  font-weight: 700;
-  font-size: 14px;
-}
-
-/* ── Footer ──────────────────────────────────────── */
-
-.site-footer {
-  background: #07070a;
-  padding: 3rem 0;
-  border-top: 1px solid rgba(135, 206, 235, 0.06);
-}
-
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.footer-copy {
-  margin: 0.5rem 0 0;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
-.footer-links a {
-  text-decoration: none;
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 700;
-  transition: color 0.2s ease;
-}
-
-.footer-links a:hover {
-  color: var(--sky);
-}
-
-/* ── Scrollbar ───────────────────────────────────── */
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(135, 206, 235, 0.2);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(135, 206, 235, 0.35);
-}
-
 /* ── Animations ──────────────────────────────────── */
-
-@keyframes floatUp {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.4;
-  }
-  90% {
-    opacity: 0.4;
-  }
-  100% {
-    transform: translateY(-100vh);
-    opacity: 0;
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 @keyframes fadeInDown {
   from {
@@ -1635,16 +839,6 @@ main {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
-  50% {
-    transform: translateX(-50%) translateY(8px);
   }
 }
 
@@ -1688,23 +882,7 @@ main {
   }
 }
 
-@media (max-width: 1120px) {
-  .nav-links.desktop-only {
-    display: none;
-  }
-
-  .mobile-menu-button.mobile-only,
-  .mobile-menu.mobile-only {
-    display: block;
-  }
-
-  .mobile-menu-button.mobile-only {
-    display: inline-flex;
-  }
-}
-
 @media (max-width: 900px) {
-  .values-grid,
   .events-grid {
     grid-template-columns: 1fr;
   }
@@ -1823,29 +1001,7 @@ main {
 }
 
 @media (max-width: 768px) {
-  .desktop-only {
-    display: none;
-  }
-
-  .mobile-only {
-    display: block;
-  }
-
-  .hero-content {
-    padding-top: 7rem;
-  }
-
-  .hero-logo-wrap {
-    width: 130px;
-    height: 130px;
-  }
-
-  .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero-actions .button,
+  .hero-section--compact .hero-actions .button,
   .clicking-panel-card > .button {
     width: 100%;
   }
@@ -1863,29 +1019,16 @@ main {
     width: 100%;
   }
 
-  .hero-stats {
-    gap: 1rem 1.25rem;
-  }
-
   .event-card__meta {
     grid-template-columns: 1fr;
   }
 
-  .giveaway-banner {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 }
 
 /* ── Event status finished ───────────────────────── */
 
 .event-status--finished {
-  background: rgba(135, 206, 235, 0.07);
+  background: rgba(69, 240, 207, 0.07);
   color: var(--text-muted);
 }
 
@@ -1911,18 +1054,18 @@ main {
   padding: 1.75rem;
   border-radius: var(--radius);
   background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.12);
+  border: 1px solid rgba(69, 240, 207, 0.12);
   box-shadow: var(--shadow-sm);
 }
 
 .winner-card--sky {
-  border-color: rgba(135, 206, 235, 0.22);
-  box-shadow: 0 0 40px rgba(135, 206, 235, 0.05);
+  border-color: rgba(69, 240, 207, 0.22);
+  box-shadow: 0 0 40px rgba(69, 240, 207, 0.05);
 }
 
 .winner-card--gold {
-  border-color: rgba(255, 215, 0, 0.22);
-  box-shadow: 0 0 40px rgba(255, 215, 0, 0.05);
+  border-color: rgba(255, 201, 60, 0.22);
+  box-shadow: 0 0 40px rgba(255, 201, 60, 0.05);
 }
 
 .winner-card__header {
@@ -1938,18 +1081,19 @@ main {
   height: 48px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: rgba(135, 206, 235, 0.08);
+  border-radius: 6px;
+  background: rgba(69, 240, 207, 0.08);
   flex-shrink: 0;
 }
 
 .winner-card--gold .winner-card__icon {
-  background: rgba(255, 215, 0, 0.08);
+  background: rgba(255, 201, 60, 0.08);
 }
 
 .winner-card__type {
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 14px;
   color: var(--sky);
   line-height: 1.6;
 }
@@ -1976,9 +1120,9 @@ main {
   align-items: center;
   gap: 0.65rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 10px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(135, 206, 235, 0.06);
+  border: 1px solid rgba(69, 240, 207, 0.06);
 }
 
 .podium-medal {
@@ -1996,9 +1140,10 @@ main {
 }
 
 .podium-gained {
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
-  color: #4ade80;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 14px;
+  color: #8bd450;
   white-space: nowrap;
 }
 
@@ -2022,13 +1167,14 @@ main {
   padding: 1.5rem;
   border-radius: var(--radius-sm);
   background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.08);
+  border: 1px solid rgba(69, 240, 207, 0.08);
   text-align: center;
 }
 
 .fun-stat-card__value {
-  font-family: "Press Start 2P", monospace;
-  font-size: 20px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 28px;
   color: var(--gold);
   line-height: 1.5;
 }
@@ -2068,7 +1214,7 @@ main {
 
 .leaderboard-card__header {
   padding: 1.35rem 1.5rem;
-  border-bottom: 1px solid rgba(135, 206, 235, 0.08);
+  border-bottom: 1px solid rgba(69, 240, 207, 0.08);
 }
 
 .leaderboard-card__title {
@@ -2076,8 +1222,9 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 15px;
   line-height: 1.8;
 }
 
@@ -2087,7 +1234,7 @@ main {
   align-items: center;
   gap: 0.9rem;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid rgba(135, 206, 235, 0.04);
+  border-bottom: 1px solid rgba(69, 240, 207, 0.04);
 }
 
 .leaderboard-insight:last-child,
@@ -2110,10 +1257,11 @@ main {
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(135, 206, 235, 0.06);
+  background: rgba(69, 240, 207, 0.06);
   color: var(--text-muted);
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 14px;
 }
 
 .leaderboard-insight__name,
@@ -2139,8 +1287,9 @@ main {
 
 .leaderboard-insight__value {
   color: var(--gold);
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 15px;
   text-align: right;
 }
 
@@ -2202,7 +1351,7 @@ main {
   padding: 2.5rem;
   border-radius: var(--radius);
   background: var(--bg-card);
-  border: 1px solid rgba(135, 206, 235, 0.08);
+  border: 1px solid rgba(69, 240, 207, 0.08);
   box-shadow: var(--shadow-md);
 }
 
@@ -2280,20 +1429,11 @@ main {
 }
 
 @media (max-width: 420px) {
-  .nav-logo-text {
-    font-size: 10px;
-  }
-
-  .nav-logo-img {
-    width: 40px;
-    height: 40px;
-  }
-
   .fun-stats-strip {
     grid-template-columns: 1fr;
   }
 
   .fun-stat-card__value {
-    font-size: 16px;
+    font-size: 28px;
   }
 }

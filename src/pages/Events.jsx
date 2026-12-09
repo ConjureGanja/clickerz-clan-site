@@ -117,12 +117,9 @@ function PreviousWinnersRow({ sotwWinners, botwWinners }) {
   };
 
   return (
-    <div style={{ marginTop: "3rem" }}>
-      <div className="section-header" style={{ textAlign: "left", marginBottom: "1.5rem" }}>
-        <h3 style={{ margin: 0, fontFamily: '"Press Start 2P", monospace', fontSize: "14px", color: "var(--text-muted)" }}>
-          Last Week's Champions
-        </h3>
-      </div>
+    <div className="winners-block">
+      {/* Shares the "Last week's champions" styling with the home page (home.css). */}
+      <h3 className="winners-block__title">Last week&apos;s champions</h3>
       <div className="winners-grid">
         {renderMini(sotwWinners, true)}
         {renderMini(botwWinners, false)}

@@ -4,7 +4,7 @@ export const CLICKER_WIDGET_DOCK_ID = "clicker-widget-dock";
 export const SOUNDCLOUD_PAGE_PATH = "/clicking-game";
 
 const EMBED_PARAMS = [
-  ["color", "#ffd700"],
+  ["color", "#ffc93c"],
   ["auto_play", "false"],
   ["hide_related", "true"],
   ["show_comments", "false"],
