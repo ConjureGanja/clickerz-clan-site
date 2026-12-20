@@ -425,6 +425,11 @@
   gap: 0.55rem;
 }
 
+/* The collapse toggle is a phone-only control (shown in the 900px query). */
+.clicker-widget__collapse {
+  display: none;
+}
+
 .clicker-widget__frame {
   display: block;
   width: 100%;
@@ -887,8 +892,27 @@
     grid-template-columns: 1fr;
   }
 
+  /* Reserve exactly as much room as the player bar actually takes
+     (measured in ClickingGameWidget). The old fixed 420px is the fallback. */
   .app-shell {
-    padding-bottom: calc(min(52vh, 420px) + 1rem);
+    padding-bottom: calc(var(--player-space, min(52vh, 420px)) + 1.5rem);
+  }
+
+  /* Collapse toggle: only shown on phones, and never when the player is
+     docked inside the Soundcloud page. */
+  .clicker-widget:not([data-docked="true"]) .clicker-widget__collapse {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  /* Collapsed: the player and playlist fold away. visibility: hidden (not
+     display: none, not unmounting) keeps the SoundCloud iframe alive, so the
+     song keeps playing, and also removes the hidden buttons from Tab order. */
+  .clicker-widget[data-collapsed="true"]:not([data-docked="true"]) .clicker-widget__player {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 
   .clicker-widget {
